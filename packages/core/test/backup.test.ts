@@ -97,7 +97,7 @@ describe("isValidBackupFilename", () => {
 
 function currentTableNames(): string[] {
   return (
-    testClient.prepare("SELECT name FROM sqlite_master WHERE type='table'").all() as {
+    testClient.prepare("SELECT name FROM sqlite_master WHERE type IN ('table', 'view')").all() as {
       name: string;
     }[]
   ).map((r) => r.name);

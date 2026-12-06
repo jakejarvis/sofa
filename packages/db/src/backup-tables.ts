@@ -8,6 +8,9 @@
  * is a migrated Sofa database and is what lets those migrations run.
  *
  * Never add a newly created table to this list.
+ *
+ * Names are matched against tables and views: `userEpisodeWatches` is a table
+ * in older backups and a view (over episodeWatchEvents/Participants) in newer ones.
  */
 export const REQUIRED_BACKUP_TABLES: readonly string[] = [
   "__drizzle_migrations",

@@ -150,8 +150,10 @@ export function validateBackupDatabase(filePath: string): void {
       throw new Error("Database foreign key check failed");
     }
 
+    // Views count too: `userEpisodeWatches` became a view when watches were
+    // split into events and participants.
     const tableRows = validationDb
-      .query("SELECT name FROM sqlite_master WHERE type='table'")
+      .query("SELECT name FROM sqlite_master WHERE type IN ('table', 'view')")
       .all() as { name: string }[];
     const missing = findMissingBackupTables(tableRows.map((row) => row.name));
     if (missing.length > 0) {

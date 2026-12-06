@@ -4,7 +4,11 @@ import { localDateString } from "@sofa/config";
 
 import { db } from "../client";
 import {
+  episodeWatchEvents,
+  episodeWatchParticipants,
   episodes,
+  movieWatchEvents,
+  movieWatchParticipants,
   seasons,
   titles,
   userEpisodeWatches,
@@ -35,22 +39,85 @@ export function deleteTitleStatus(userId: string, titleId: string): void {
     .run();
 }
 
+type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+type WatchSource = "manual" | "import" | "plex" | "jellyfin" | "emby";
+
+export interface WatchEventInput {
+  watchedAt: Date;
+  source: WatchSource;
+  /** Who logged the event. */
+  actorUserId: string;
+  /** Who watched. Must not be empty. */
+  participantIds: string[];
+}
+
+/** Record one viewing of a movie and its participants. Returns the event id. */
+export function insertMovieWatchEventTx(tx: Tx, titleId: string, input: WatchEventInput): string {
+  const { watchedAt, source, actorUserId } = input;
+  const event = tx
+    .insert(movieWatchEvents)
+    .values({ titleId, watchedAt, source, actorUserId })
+    .returning({ id: movieWatchEvents.id })
+    .get();
+  for (const userId of new Set(input.participantIds)) {
+    tx.insert(movieWatchParticipants)
+      .values({ eventId: event.id, userId, titleId, watchedAt })
+      .run();
+  }
+  return event.id;
+}
+
+/** Record one viewing of an episode and its participants. Returns the event id. */
+export function insertEpisodeWatchEventTx(
+  tx: Tx,
+  episodeId: string,
+  input: WatchEventInput,
+): string {
+  const { watchedAt, source, actorUserId } = input;
+  const event = tx
+    .insert(episodeWatchEvents)
+    .values({ episodeId, watchedAt, source, actorUserId })
+    .returning({ id: episodeWatchEvents.id })
+    .get();
+  for (const userId of new Set(input.participantIds)) {
+    tx.insert(episodeWatchParticipants)
+      .values({ eventId: event.id, userId, episodeId, watchedAt })
+      .run();
+  }
+  return event.id;
+}
+
 export function insertMovieWatch(
   userId: string,
   titleId: string,
   watchedAt: Date,
-  source: "manual" | "import" | "plex" | "jellyfin" | "emby",
+  source: WatchSource,
 ): void {
-  db.insert(userMovieWatches).values({ userId, titleId, watchedAt, source }).run();
+  db.transaction((tx) => {
+    insertMovieWatchEventTx(tx, titleId, {
+      watchedAt,
+      source,
+      actorUserId: userId,
+      participantIds: [userId],
+    });
+  });
 }
 
 export function insertEpisodeWatch(
   userId: string,
   episodeId: string,
   watchedAt: Date,
-  source: "manual" | "import" | "plex" | "jellyfin" | "emby",
+  source: WatchSource,
 ): void {
-  db.insert(userEpisodeWatches).values({ userId, episodeId, watchedAt, source }).run();
+  db.transaction((tx) => {
+    insertEpisodeWatchEventTx(tx, episodeId, {
+      watchedAt,
+      source,
+      actorUserId: userId,
+      participantIds: [userId],
+    });
+  });
 }
 
 export function getTitleStatus(userId: string, titleId: string) {
@@ -112,7 +179,12 @@ export function batchInsertEpisodeWatchesTransaction(
 
     for (const episodeId of new Set(episodeIds)) {
       if (alreadyWatched.has(episodeId)) continue;
-      tx.insert(userEpisodeWatches).values({ userId, episodeId, watchedAt: now, source }).run();
+      insertEpisodeWatchEventTx(tx, episodeId, {
+        watchedAt: now,
+        source,
+        actorUserId: userId,
+        participantIds: [userId],
+      });
     }
 
     const eps = tx.select().from(episodes).where(inArray(episodes.id, episodeIds)).all();
@@ -189,7 +261,12 @@ export function batchInsertMissingEpisodeWatches(
   db.transaction((tx) => {
     for (const episodeId of episodeIds) {
       if (!existingWatches.has(episodeId)) {
-        tx.insert(userEpisodeWatches).values({ userId, episodeId, watchedAt, source }).run();
+        insertEpisodeWatchEventTx(tx, episodeId, {
+          watchedAt,
+          source,
+          actorUserId: userId,
+          participantIds: [userId],
+        });
       }
     }
   });
@@ -316,44 +393,60 @@ export function getSeasonById(seasonId: string) {
   return db.select().from(seasons).where(eq(seasons.id, seasonId)).get();
 }
 
+/**
+ * Remove the user from every watch event of these episodes. Events left
+ * without participants are deleted by the `episodeWatchParticipants_cleanup`
+ * trigger.
+ */
 export function deleteEpisodeWatches(userId: string, episodeIds: string[]): void {
   if (episodeIds.length === 0) return;
-  db.delete(userEpisodeWatches)
+  db.delete(episodeWatchParticipants)
     .where(
-      and(eq(userEpisodeWatches.userId, userId), inArray(userEpisodeWatches.episodeId, episodeIds)),
+      and(
+        eq(episodeWatchParticipants.userId, userId),
+        inArray(episodeWatchParticipants.episodeId, episodeIds),
+      ),
     )
     .run();
 }
 
 export function deleteEpisodeWatch(userId: string, episodeId: string): void {
-  db.delete(userEpisodeWatches)
-    .where(and(eq(userEpisodeWatches.userId, userId), eq(userEpisodeWatches.episodeId, episodeId)))
-    .run();
+  deleteEpisodeWatches(userId, [episodeId]);
 }
 
+/**
+ * Remove the user from every watch event of this movie. Events left without
+ * participants are deleted by the `movieWatchParticipants_cleanup` trigger.
+ */
 export function deleteMovieWatches(userId: string, titleId: string): void {
-  db.delete(userMovieWatches)
-    .where(and(eq(userMovieWatches.userId, userId), eq(userMovieWatches.titleId, titleId)))
+  db.delete(movieWatchParticipants)
+    .where(
+      and(eq(movieWatchParticipants.userId, userId), eq(movieWatchParticipants.titleId, titleId)),
+    )
     .run();
 }
 
+/** Remove the user's participation identified by `watchId` (a participant id). */
 export function deleteMovieWatchById(userId: string, watchId: string): { titleId: string } | null {
   const row = db
-    .delete(userMovieWatches)
-    .where(and(eq(userMovieWatches.id, watchId), eq(userMovieWatches.userId, userId)))
-    .returning({ titleId: userMovieWatches.titleId })
+    .delete(movieWatchParticipants)
+    .where(and(eq(movieWatchParticipants.id, watchId), eq(movieWatchParticipants.userId, userId)))
+    .returning({ titleId: movieWatchParticipants.titleId })
     .get();
   return row ?? null;
 }
 
+/** Remove the user's participation identified by `watchId` (a participant id). */
 export function deleteEpisodeWatchById(
   userId: string,
   watchId: string,
 ): { episodeId: string } | null {
   const row = db
-    .delete(userEpisodeWatches)
-    .where(and(eq(userEpisodeWatches.id, watchId), eq(userEpisodeWatches.userId, userId)))
-    .returning({ episodeId: userEpisodeWatches.episodeId })
+    .delete(episodeWatchParticipants)
+    .where(
+      and(eq(episodeWatchParticipants.id, watchId), eq(episodeWatchParticipants.userId, userId)),
+    )
+    .returning({ episodeId: episodeWatchParticipants.episodeId })
     .get();
   return row ?? null;
 }
@@ -381,8 +474,6 @@ export function deleteAllEpisodeWatchesForTitle(userId: string, titleId: string)
 }
 
 // ─── Watch history ──────────────────────────────────────────────────
-
-type WatchSource = "manual" | "import" | "plex" | "jellyfin" | "emby";
 
 export interface WatchHistoryQueryOptions {
   limit: number;
