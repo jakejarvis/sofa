@@ -24,9 +24,10 @@ export function useDeleteWatch() {
     }),
   );
 
-  function deleteWatch(kind: "movie" | "episode", watchId: string) {
+  /** Remove the user's watch, or with `forEveryone` the watch for everyone who took part. */
+  function deleteWatch(kind: "movie" | "episode", watchId: string, forEveryone = false) {
     if (isPending) return;
-    mutate({ kind, watchId });
+    mutate({ kind, watchId, forEveryone });
   }
 
   const pendingId = isPending ? (variables?.watchId ?? null) : null;

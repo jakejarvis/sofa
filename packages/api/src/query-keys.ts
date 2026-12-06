@@ -2,6 +2,7 @@ type Keyed = { key(): readonly unknown[] };
 type TrackingKeyedClient = {
   tracking: Keyed;
   library: Keyed;
+  groups: Keyed;
   discover: Keyed;
   people: Keyed;
   titles: { similar: Keyed };
@@ -12,7 +13,8 @@ type TrackingKeyedClient = {
  * Mutations can wait on these so the UI reflects the change before they settle.
  */
 export function trackingStateQueryKeys(orpc: TrackingKeyedClient): (readonly unknown[])[] {
-  return [orpc.tracking.key(), orpc.library.key()];
+  // Group views show every member's progress, so they change with tracking too.
+  return [orpc.tracking.key(), orpc.library.key(), orpc.groups.key()];
 }
 
 /**
