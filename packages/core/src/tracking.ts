@@ -1,14 +1,16 @@
 import { getTitlesByIds } from "@sofa/db/queries/discovery";
+import { getUsersByIds } from "@sofa/db/queries/groups";
 import { getTitleById } from "@sofa/db/queries/title";
 import {
   batchInsertEpisodeWatchesTransaction,
-  batchInsertMissingEpisodeWatches,
   countDistinctEpisodeWatches,
   countMovieWatches,
   deleteAllEpisodeWatchesForTitle,
+  deleteEpisodeEventsForEveryone,
   deleteEpisodeWatch,
   deleteEpisodeWatchById,
   deleteEpisodeWatches,
+  deleteMovieEventsForEveryone,
   deleteMovieWatchById,
   deleteMovieWatches,
   deleteRating,
@@ -18,7 +20,7 @@ import {
   getEpisodeTitleId,
   getEpisodeTitleIds,
   getEpisodeWatchHistory,
-  getExistingEpisodeWatchIds,
+  getEventParticipantIds,
   getMovieWatchHistory,
   getSeasonById,
   getSeasonEpisodeIds,
@@ -28,20 +30,38 @@ import {
   insertEpisodeWatch,
   insertMovieWatch,
   upsertRating,
+  deleteWatchEventForEveryone,
   upsertTitleStatus,
 } from "@sofa/db/queries/tracking";
 
 import type { DisplayStatus } from "./display-status";
 import { getDisplayStatus } from "./display-status";
 
+type WatchSource = "manual" | "import" | "plex" | "jellyfin" | "emby";
+
+/**
+ * Options for logging a watch. `participantIds` are the users who watched;
+ * the acting user is always one of them. Validate them with
+ * `resolveWatchParticipants` (groups) before passing them in.
+ */
+export interface LogWatchOptions {
+  participantIds?: string[];
+}
+
+function participantsOf(userId: string, options?: LogWatchOptions): string[] {
+  return [...new Set([userId, ...(options?.participantIds ?? [])])];
+}
+
+/** Set `userId`'s status. `actorUserId` is who made the change, if not the user. */
 export function setTitleStatus(
   userId: string,
   titleId: string,
   status: "watchlist" | "in_progress" | "completed",
-  _source: "manual" | "import" | "plex" | "jellyfin" | "emby" = "manual",
+  _source: WatchSource = "manual",
   addedAt?: Date,
+  actorUserId: string = userId,
 ) {
-  upsertTitleStatus(userId, titleId, status, addedAt);
+  upsertTitleStatus(userId, titleId, status, addedAt, actorUserId);
 }
 
 export function removeTitleStatus(userId: string, titleId: string) {
@@ -51,60 +71,68 @@ export function removeTitleStatus(userId: string, titleId: string) {
 export function logMovieWatch(
   userId: string,
   titleId: string,
-  source: "manual" | "import" | "plex" | "jellyfin" | "emby" = "manual",
+  source: WatchSource = "manual",
   watchedAt?: Date,
+  options?: LogWatchOptions,
 ) {
   const now = watchedAt ?? new Date();
-  insertMovieWatch(userId, titleId, now, source);
+  const participants = participantsOf(userId, options);
+  insertMovieWatch(userId, titleId, now, source, participants);
 
   // Auto-set status to completed
-  const existing = getTitleStatus(userId, titleId);
-
-  if (!existing) {
-    setTitleStatus(userId, titleId, "completed", source);
-  } else if (existing.status !== "completed") {
-    setTitleStatus(userId, titleId, "completed", source);
+  for (const participantId of participants) {
+    const existing = getTitleStatus(participantId, titleId);
+    if (!existing || existing.status !== "completed") {
+      setTitleStatus(participantId, titleId, "completed", source, undefined, userId);
+    }
   }
 }
 
 export function logEpisodeWatch(
   userId: string,
   episodeId: string,
-  source: "manual" | "import" | "plex" | "jellyfin" | "emby" = "manual",
+  source: WatchSource = "manual",
   watchedAt?: Date,
+  options?: LogWatchOptions,
 ) {
   const now = watchedAt ?? new Date();
-  insertEpisodeWatch(userId, episodeId, now, source);
+  const participants = participantsOf(userId, options);
+  insertEpisodeWatch(userId, episodeId, now, source, participants);
 
   // Find the title for this episode
   const titleId = getEpisodeTitleId(episodeId);
   if (!titleId) return;
 
   // Auto-set status to in_progress if not set or still on watchlist
-  const existing = getTitleStatus(userId, titleId);
-
-  if (!existing || existing.status === "watchlist") {
-    setTitleStatus(userId, titleId, "in_progress", source);
+  for (const participantId of participants) {
+    const existing = getTitleStatus(participantId, titleId);
+    if (!existing || existing.status === "watchlist") {
+      setTitleStatus(participantId, titleId, "in_progress", source, undefined, userId);
+    }
   }
 }
 
 export function logEpisodeWatchBatch(
   userId: string,
   episodeIds: string[],
-  source: "manual" | "import" | "plex" | "jellyfin" | "emby" = "manual",
+  source: WatchSource = "manual",
   watchedAt?: Date,
+  options?: LogWatchOptions,
 ) {
   if (episodeIds.length === 0) return;
 
-  batchInsertEpisodeWatchesTransaction(userId, episodeIds, source, watchedAt);
+  const participants = participantsOf(userId, options);
+  batchInsertEpisodeWatchesTransaction(userId, episodeIds, source, watchedAt, participants);
 
   // Auto-set title status to in_progress for affected titles
   const episodeTitleMap = getEpisodeTitleIds(episodeIds);
   const titleIds = new Set(episodeTitleMap.values());
   for (const titleId of titleIds) {
-    const existing = getTitleStatus(userId, titleId);
-    if (!existing || existing.status === "watchlist") {
-      setTitleStatus(userId, titleId, "in_progress", source);
+    for (const participantId of participants) {
+      const existing = getTitleStatus(participantId, titleId);
+      if (!existing || existing.status === "watchlist") {
+        setTitleStatus(participantId, titleId, "in_progress", source, undefined, userId);
+      }
     }
   }
 }
@@ -112,19 +140,20 @@ export function logEpisodeWatchBatch(
 export function markAllEpisodesWatched(
   userId: string,
   titleId: string,
-  source: "manual" | "import" | "plex" | "jellyfin" | "emby" = "manual",
+  source: WatchSource = "manual",
+  options?: LogWatchOptions,
 ) {
   const title = getTitleById(titleId);
   if (!title || title.type !== "tv") return;
 
-  const now = new Date();
+  const participants = participantsOf(userId, options);
   const epIds = getAllEpisodeIdsForTitle(titleId);
-  const existingWatches = getExistingEpisodeWatchIds(userId, epIds);
-
-  batchInsertMissingEpisodeWatches(userId, epIds, existingWatches, source, now);
+  batchInsertEpisodeWatchesTransaction(userId, epIds, source, new Date(), participants);
 
   // TV never stores 'completed' — set in_progress and let display status derive the rest
-  setTitleStatus(userId, titleId, "in_progress", source);
+  for (const participantId of participants) {
+    setTitleStatus(participantId, titleId, "in_progress", source, undefined, userId);
+  }
 }
 
 /** After removing episode watches: an in-progress show with none left goes back to watchlist. */
@@ -148,47 +177,82 @@ function resetMovieToWatchlist(userId: string, titleId: string) {
   }
 }
 
-export function unwatchEpisode(userId: string, episodeId: string) {
-  deleteEpisodeWatch(userId, episodeId);
-
-  const titleId = getEpisodeTitleId(episodeId);
-  if (!titleId) return;
-
-  downgradeShowIfNoEpisodeWatches(userId, titleId);
+/** Options for removing watches. */
+export interface UnwatchOptions {
+  /**
+   * Delete the whole watch events, for every participant, instead of only
+   * removing the user from them.
+   */
+  forEveryone?: boolean;
 }
 
-export function unwatchSeason(userId: string, seasonId: string) {
+function afterEpisodeEventsRemoved(userIds: string[], titleId: string | null) {
+  if (!titleId) return;
+  for (const userId of userIds) downgradeShowIfNoEpisodeWatches(userId, titleId);
+}
+
+function afterMovieEventsRemoved(userIds: string[], titleId: string) {
+  for (const userId of userIds) {
+    if (countMovieWatches(userId, titleId) === 0) resetMovieToWatchlist(userId, titleId);
+  }
+}
+
+export function unwatchEpisode(userId: string, episodeId: string, options?: UnwatchOptions) {
+  const affected = options?.forEveryone
+    ? deleteEpisodeEventsForEveryone(userId, [episodeId])
+    : (deleteEpisodeWatch(userId, episodeId), [userId]);
+  afterEpisodeEventsRemoved(affected, getEpisodeTitleId(episodeId));
+}
+
+export function unwatchSeason(userId: string, seasonId: string, options?: UnwatchOptions) {
   const epIds = getSeasonEpisodeIds(seasonId);
+  let affected = [userId];
   if (epIds.length > 0) {
-    deleteEpisodeWatches(userId, epIds);
+    if (options?.forEveryone) affected = deleteEpisodeEventsForEveryone(userId, epIds);
+    else deleteEpisodeWatches(userId, epIds);
   }
 
   const season = getSeasonById(seasonId);
-  if (!season) return;
-
-  downgradeShowIfNoEpisodeWatches(userId, season.titleId);
+  afterEpisodeEventsRemoved(affected, season?.titleId ?? null);
 }
 
-export function unwatchMovie(userId: string, titleId: string) {
+export function unwatchMovie(userId: string, titleId: string, options?: UnwatchOptions) {
+  if (options?.forEveryone) {
+    afterMovieEventsRemoved(deleteMovieEventsForEveryone(userId, titleId), titleId);
+    return;
+  }
   deleteMovieWatches(userId, titleId);
   resetMovieToWatchlist(userId, titleId);
 }
 
-/** Remove a single watch owned by the user. Returns false if it doesn't exist or isn't theirs. */
-export function deleteWatch(userId: string, kind: "movie" | "episode", watchId: string): boolean {
+/**
+ * Remove a single watch owned by the user: their participation, or with
+ * `forEveryone` the whole event. Returns false if it doesn't exist or isn't theirs.
+ */
+export function deleteWatch(
+  userId: string,
+  kind: "movie" | "episode",
+  watchId: string,
+  options?: UnwatchOptions,
+): boolean {
+  if (options?.forEveryone) {
+    const deleted = deleteWatchEventForEveryone(userId, kind, watchId);
+    if (!deleted) return false;
+    if (kind === "movie") afterMovieEventsRemoved(deleted.userIds, deleted.itemId);
+    else afterEpisodeEventsRemoved(deleted.userIds, getEpisodeTitleId(deleted.itemId));
+    return true;
+  }
+
   if (kind === "movie") {
     const deleted = deleteMovieWatchById(userId, watchId);
     if (!deleted) return false;
-    if (countMovieWatches(userId, deleted.titleId) === 0) {
-      resetMovieToWatchlist(userId, deleted.titleId);
-    }
+    afterMovieEventsRemoved([userId], deleted.titleId);
     return true;
   }
 
   const deleted = deleteEpisodeWatchById(userId, watchId);
   if (!deleted) return false;
-  const titleId = getEpisodeTitleId(deleted.episodeId);
-  if (titleId) downgradeShowIfNoEpisodeWatches(userId, titleId);
+  afterEpisodeEventsRemoved([userId], getEpisodeTitleId(deleted.episodeId));
   return true;
 }
 
@@ -198,26 +262,45 @@ export function logWatchAt(
   kind: "movie" | "episode",
   id: string,
   watchedAt: Date,
+  options?: LogWatchOptions,
 ): "ok" | "not_found" {
   if (kind === "movie") {
     const title = getTitleById(id);
     if (!title || title.type !== "movie") return "not_found";
-    logMovieWatch(userId, id, "manual", watchedAt);
+    logMovieWatch(userId, id, "manual", watchedAt, options);
     return "ok";
   }
 
   if (!getEpisodeTitleId(id)) return "not_found";
-  logEpisodeWatch(userId, id, "manual", watchedAt);
+  logEpisodeWatch(userId, id, "manual", watchedAt, options);
   return "ok";
 }
 
-export function unwatchSeries(userId: string, titleId: string) {
-  deleteAllEpisodeWatchesForTitle(userId, titleId);
+export function unwatchSeries(userId: string, titleId: string, options?: UnwatchOptions) {
+  if (options?.forEveryone) {
+    const affected = deleteEpisodeEventsForEveryone(userId, getAllEpisodeIdsForTitle(titleId));
+    afterEpisodeEventsRemoved(
+      affected.filter((id) => id !== userId),
+      titleId,
+    );
+  } else {
+    deleteAllEpisodeWatchesForTitle(userId, titleId);
+  }
 
   const existing = getTitleStatus(userId, titleId);
   if (existing && existing.status !== "watchlist") {
     setTitleStatus(userId, titleId, "watchlist");
   }
+}
+
+/** The title an id of a watch scope belongs to (movie/series: itself). */
+export function getTitleIdForWatchScope(
+  scope: "movie" | "episode" | "season" | "series",
+  id: string,
+): string | null {
+  if (scope === "episode") return getEpisodeTitleId(id);
+  if (scope === "season") return getSeasonById(id)?.titleId ?? null;
+  return id;
 }
 
 export function rateTitleStars(
@@ -329,13 +412,11 @@ export function quickAddTitle(
   return { id: title.id, tmdbId: title.tmdbId, type: title.type, alreadyAdded: !!existing };
 }
 
-export function watchSeason(userId: string, seasonId: string): void {
-  logEpisodeWatchBatch(userId, getSeasonEpisodeIds(seasonId));
+export function watchSeason(userId: string, seasonId: string, options?: LogWatchOptions): void {
+  logEpisodeWatchBatch(userId, getSeasonEpisodeIds(seasonId), "manual", undefined, options);
 }
 
 // ─── Watch history timeline ─────────────────────────────────────────
-
-type WatchSource = "manual" | "import" | "plex" | "jellyfin" | "emby";
 
 interface WatchHistoryCursorKey {
   /** watchedAt in epoch ms */
@@ -364,11 +445,23 @@ function decodeWatchHistoryCursor(cursor: string): WatchHistoryCursorKey | null 
   }
 }
 
+export interface WatchHistoryPerson {
+  id: string;
+  name: string;
+  image: string | null;
+}
+
 export interface WatchHistoryEntry {
   watchId: string;
+  /** The watch event; shared by every participant's entry. */
+  eventId: string;
   kind: "movie" | "episode";
   watchedAt: Date;
   source: WatchSource;
+  /** Who logged the watch. Null if unknown (account deleted). */
+  actorUserId: string | null;
+  /** Everyone who took part, including the user. */
+  participants: WatchHistoryPerson[];
   title: {
     id: string;
     title: string;
@@ -406,9 +499,12 @@ export function listWatchHistory(
     for (const r of getMovieWatchHistory(userId, opts)) {
       entries.push({
         watchId: r.watchId,
+        eventId: r.eventId,
         kind: "movie",
         watchedAt: r.watchedAt,
         source: r.source,
+        actorUserId: r.actorUserId,
+        participants: [],
         title: {
           id: r.titleId,
           title: r.title,
@@ -425,9 +521,12 @@ export function listWatchHistory(
     for (const r of getEpisodeWatchHistory(userId, opts)) {
       entries.push({
         watchId: r.watchId,
+        eventId: r.eventId,
         kind: "episode",
         watchedAt: r.watchedAt,
         source: r.source,
+        actorUserId: r.actorUserId,
+        participants: [],
         title: {
           id: r.titleId,
           title: r.title,
@@ -453,6 +552,7 @@ export function listWatchHistory(
 
   const hasMore = entries.length > limit;
   const items = entries.slice(0, limit);
+  addParticipants(items);
   const last = items[items.length - 1];
   return {
     items,
@@ -461,4 +561,24 @@ export function listWatchHistory(
         ? encodeWatchHistoryCursor({ t: last.watchedAt.getTime(), i: last.watchId })
         : null,
   };
+}
+
+/** Fill in `participants` for history entries (one query per kind plus one for users). */
+function addParticipants(items: WatchHistoryEntry[]) {
+  const byKind = (kind: "movie" | "episode") =>
+    getEventParticipantIds(
+      kind,
+      items.filter((i) => i.kind === kind).map((i) => i.eventId),
+    );
+  const movie = byKind("movie");
+  const episode = byKind("episode");
+  const userIds = new Set([...movie.values(), ...episode.values()].flat());
+  const people = new Map(getUsersByIds([...userIds]).map((u) => [u.id, u]));
+  for (const item of items) {
+    const ids = (item.kind === "movie" ? movie : episode).get(item.eventId) ?? [];
+    item.participants = ids.flatMap((id) => {
+      const person = people.get(id);
+      return person ? [{ id: person.id, name: person.name, image: person.image ?? null }] : [];
+    });
+  }
 }

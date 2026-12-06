@@ -5,6 +5,26 @@ import { z } from "zod";
 import { AppErrorCode, appErrorData } from "./errors";
 import {
   AdminSettingsOutput,
+  CatchUpInput,
+  CatchUpOutput,
+  CreateGroupInput,
+  CreatedGroupInviteOutput,
+  GroupIdInput,
+  GroupInvitePreviewOutput,
+  GroupInviteSchema,
+  GroupInviteTokenInput,
+  GroupMemberInput,
+  GroupOutput,
+  GroupTitleInput,
+  MyGroupOutput,
+  RenameGroupInput,
+  ReviewSharedTitlesInput,
+  RevokeGroupInviteInput,
+  SetFollowingInput,
+  ShareLibraryInput,
+  ShareLibraryOutput,
+  SharedTitlesOutput,
+  TitleGroupStateOutput,
   AdminSettingsUpdateInput,
   BackupCreateOutput,
   BackupScheduleOutput,
@@ -71,6 +91,344 @@ import {
   WatchInput,
 } from "./schemas";
 
+const GROUPS_CONTRACT = {
+  mine: oc
+    .meta(
+      openapi({
+        method: "GET",
+        path: "/groups/mine",
+        tags: ["Groups"],
+        summary: "Get your group",
+        description:
+          "Fetch the group you belong to, with its members. Returns null when you are not in a group.",
+      }),
+    )
+    .output(MyGroupOutput),
+  create: oc
+    .meta(
+      openapi({
+        method: "POST",
+        path: "/groups",
+        tags: ["Groups"],
+        summary: "Create a group",
+        description:
+          "Create a group with you as its first member. You can be in one group at a time.",
+      }),
+    )
+    .input(CreateGroupInput)
+    .output(GroupOutput)
+    .errors({
+      CONFLICT: {
+        message: "Already in a group",
+        data: appErrorData(AppErrorCode.ALREADY_IN_GROUP),
+      },
+    }),
+  rename: oc
+    .meta(
+      openapi({
+        method: "PUT",
+        path: "/groups/{groupId}/name",
+        tags: ["Groups"],
+        summary: "Rename a group",
+        description: "Change the group's name. Any member can do this.",
+      }),
+    )
+    .input(RenameGroupInput)
+    .output(z.void())
+    .errors({
+      NOT_FOUND: { message: "Group not found", data: appErrorData(AppErrorCode.GROUP_NOT_FOUND) },
+    }),
+  leave: oc
+    .meta(
+      openapi({
+        method: "POST",
+        path: "/groups/{groupId}/leave",
+        tags: ["Groups"],
+        summary: "Leave a group",
+        description:
+          "Leave the group. Your watch history is kept. The group is deleted when its last member leaves.",
+      }),
+    )
+    .input(GroupIdInput)
+    .output(z.void())
+    .errors({
+      NOT_FOUND: { message: "Group not found", data: appErrorData(AppErrorCode.GROUP_NOT_FOUND) },
+    }),
+  removeMember: oc
+    .meta(
+      openapi({
+        method: "POST",
+        path: "/groups/{groupId}/members/remove",
+        tags: ["Groups"],
+        summary: "Remove a member",
+        description:
+          "Remove a member from the group. Any member can do this. Their watch history is kept.",
+      }),
+    )
+    .input(GroupMemberInput)
+    .output(z.void())
+    .errors({
+      NOT_FOUND: {
+        message: "Group or member not found",
+        data: z.object({
+          code: z.enum([AppErrorCode.GROUP_NOT_FOUND, AppErrorCode.GROUP_MEMBER_NOT_FOUND]),
+        }),
+      },
+    }),
+  invites: oc
+    .meta(
+      openapi({
+        method: "GET",
+        path: "/groups/{groupId}/invites",
+        tags: ["Groups"],
+        summary: "List invites",
+        description: "List the group's unused, unexpired invites. Tokens are not returned.",
+      }),
+    )
+    .input(GroupIdInput)
+    .output(z.object({ items: z.array(GroupInviteSchema) }))
+    .errors({
+      NOT_FOUND: { message: "Group not found", data: appErrorData(AppErrorCode.GROUP_NOT_FOUND) },
+    }),
+  createInvite: oc
+    .meta(
+      openapi({
+        method: "POST",
+        path: "/groups/{groupId}/invites",
+        tags: ["Groups"],
+        summary: "Create an invite",
+        description:
+          "Create a single-use invite that is valid for 7 days. The token is only returned in this response.",
+      }),
+    )
+    .input(GroupIdInput)
+    .output(CreatedGroupInviteOutput)
+    .errors({
+      NOT_FOUND: { message: "Group not found", data: appErrorData(AppErrorCode.GROUP_NOT_FOUND) },
+    }),
+  revokeInvite: oc
+    .meta(
+      openapi({
+        method: "POST",
+        path: "/groups/{groupId}/invites/revoke",
+        tags: ["Groups"],
+        summary: "Revoke an invite",
+        description: "Revoke an unused invite.",
+      }),
+    )
+    .input(RevokeGroupInviteInput)
+    .output(z.void())
+    .errors({
+      NOT_FOUND: {
+        message: "Group or invite not found",
+        data: z.object({
+          code: z.enum([AppErrorCode.GROUP_NOT_FOUND, AppErrorCode.GROUP_INVITE_INVALID]),
+        }),
+      },
+    }),
+  previewInvite: oc
+    .meta(
+      openapi({
+        method: "POST",
+        path: "/groups/invites/preview",
+        tags: ["Groups"],
+        summary: "Preview an invite",
+        description: "Show which group an invite leads to, without joining it.",
+      }),
+    )
+    .input(GroupInviteTokenInput)
+    .output(GroupInvitePreviewOutput)
+    .errors({
+      NOT_FOUND: {
+        message: "Invite is invalid, expired or used",
+        data: appErrorData(AppErrorCode.GROUP_INVITE_INVALID),
+      },
+    }),
+  acceptInvite: oc
+    .meta(
+      openapi({
+        method: "POST",
+        path: "/groups/invites/accept",
+        tags: ["Groups"],
+        summary: "Join a group",
+        description: "Join the group an invite leads to. The invite is used up.",
+      }),
+    )
+    .input(GroupInviteTokenInput)
+    .output(GroupOutput)
+    .errors({
+      NOT_FOUND: {
+        message: "Invite is invalid, expired or used",
+        data: appErrorData(AppErrorCode.GROUP_INVITE_INVALID),
+      },
+      CONFLICT: {
+        message: "Already in a group",
+        data: appErrorData(AppErrorCode.ALREADY_IN_GROUP),
+      },
+    }),
+  share: oc
+    .meta(
+      openapi({
+        method: "POST",
+        path: "/groups/{groupId}/titles/share",
+        tags: ["Groups"],
+        summary: "Share a title",
+        description:
+          "Share a title with the group. Every member follows it, so watches logged on it include them by default. No watch history is copied.",
+      }),
+    )
+    .input(GroupTitleInput)
+    .output(z.void())
+    .errors({
+      NOT_FOUND: {
+        message: "Group or title not found",
+        data: z.object({
+          code: z.enum([AppErrorCode.GROUP_NOT_FOUND, AppErrorCode.TITLE_NOT_FOUND]),
+        }),
+      },
+    }),
+  shareLibrary: oc
+    .meta(
+      openapi({
+        method: "POST",
+        path: "/groups/{groupId}/titles/share-library",
+        tags: ["Groups"],
+        summary: "Share library titles in bulk",
+        description:
+          "Share, or stop sharing, every title in your library that matches the filters (the same filters as the library list). Newly shared titles are followed by every member.",
+      }),
+    )
+    .input(ShareLibraryInput)
+    .output(ShareLibraryOutput)
+    .errors({
+      NOT_FOUND: { message: "Group not found", data: appErrorData(AppErrorCode.GROUP_NOT_FOUND) },
+    }),
+  unshare: oc
+    .meta(
+      openapi({
+        method: "POST",
+        path: "/groups/{groupId}/titles/unshare",
+        tags: ["Groups"],
+        summary: "Stop sharing a title",
+        description: "Stop sharing a title. Everyone keeps their watch history.",
+      }),
+    )
+    .input(GroupTitleInput)
+    .output(z.void())
+    .errors({
+      NOT_FOUND: { message: "Group not found", data: appErrorData(AppErrorCode.GROUP_NOT_FOUND) },
+    }),
+  setFollowing: oc
+    .meta(
+      openapi({
+        method: "POST",
+        path: "/groups/{groupId}/titles/follow",
+        tags: ["Groups"],
+        summary: "Follow or unfollow a shared title",
+        description: "Choose whether a member watches a shared title along with the group.",
+      }),
+    )
+    .input(SetFollowingInput)
+    .output(z.void())
+    .errors({
+      NOT_FOUND: {
+        message: "Group, member or title not found",
+        data: z.object({
+          code: z.enum([
+            AppErrorCode.GROUP_NOT_FOUND,
+            AppErrorCode.GROUP_MEMBER_NOT_FOUND,
+            AppErrorCode.TITLE_NOT_FOUND,
+          ]),
+        }),
+      },
+    }),
+  sharedTitles: oc
+    .meta(
+      openapi({
+        method: "GET",
+        path: "/groups/{groupId}/titles",
+        tags: ["Groups"],
+        summary: "List shared titles",
+        description: "List the titles shared with the group, with your progress and the group's.",
+      }),
+    )
+    .input(GroupIdInput)
+    .output(SharedTitlesOutput)
+    .errors({
+      NOT_FOUND: { message: "Group not found", data: appErrorData(AppErrorCode.GROUP_NOT_FOUND) },
+    }),
+  titleState: oc
+    .meta(
+      openapi({
+        method: "GET",
+        path: "/groups/titles/{id}",
+        tags: ["Groups"],
+        summary: "Get a title's group state",
+        description:
+          "Fetch whether a title is shared with your group, who follows it, each member's progress, and the default participants for a new watch.",
+      }),
+    )
+    .input(IdParam)
+    .output(TitleGroupStateOutput)
+    .errors({
+      NOT_FOUND: {
+        message: "Title not found",
+        data: appErrorData(AppErrorCode.TITLE_NOT_FOUND),
+      },
+    }),
+
+  catchUp: oc
+    .meta(
+      openapi({
+        method: "POST",
+        path: "/groups/{groupId}/titles/catch-up",
+        tags: ["Groups"],
+        summary: "Catch a member up",
+        description:
+          "Add a member to the group's earlier watches of a title they haven't watched yet (the earliest watch per episode).",
+      }),
+    )
+    .input(CatchUpInput)
+    .output(CatchUpOutput)
+    .errors({
+      NOT_FOUND: {
+        message: "Group, member or title not found",
+        data: z.object({
+          code: z.enum([
+            AppErrorCode.GROUP_NOT_FOUND,
+            AppErrorCode.GROUP_MEMBER_NOT_FOUND,
+            AppErrorCode.TITLE_NOT_FOUND,
+          ]),
+        }),
+      },
+    }),
+  reviewSharedTitles: oc
+    .meta(
+      openapi({
+        method: "POST",
+        path: "/groups/{groupId}/titles/review",
+        tags: ["Groups"],
+        summary: "Review shared titles",
+        description:
+          "After joining: per shared title, catch a member up, add it to their watchlist, or stop following it.",
+      }),
+    )
+    .input(ReviewSharedTitlesInput)
+    .output(z.void())
+    .errors({
+      NOT_FOUND: {
+        message: "Group, member or title not found",
+        data: z.object({
+          code: z.enum([
+            AppErrorCode.GROUP_NOT_FOUND,
+            AppErrorCode.GROUP_MEMBER_NOT_FOUND,
+            AppErrorCode.TITLE_NOT_FOUND,
+          ]),
+        }),
+      },
+    }),
+};
+
 const tmdbNotConfiguredError = {
   PRECONDITION_FAILED: {
     message: "TMDB API key is not configured",
@@ -131,7 +489,13 @@ export const contract = {
         }),
       )
       .input(WatchInput)
-      .output(z.void()),
+      .output(z.void())
+      .errors({
+        BAD_REQUEST: {
+          message: "Participants must be members of your group",
+          data: appErrorData(AppErrorCode.INVALID_PARTICIPANTS),
+        },
+      }),
     unwatch: oc
       .meta(
         openapi({
@@ -263,8 +627,15 @@ export const contract = {
             code: z.enum([AppErrorCode.TITLE_NOT_FOUND, AppErrorCode.EPISODE_NOT_FOUND]),
           }),
         },
+        BAD_REQUEST: {
+          message: "Participants must be members of your group",
+          data: appErrorData(AppErrorCode.INVALID_PARTICIPANTS),
+        },
       }),
   },
+
+  // ─── Groups ─────────────────────────────────────────────────
+  groups: GROUPS_CONTRACT,
 
   // ─── Library ────────────────────────────────────────────────
   library: {

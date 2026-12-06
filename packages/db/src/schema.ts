@@ -193,6 +193,10 @@ export const userTitleStatus = sqliteTable(
     }).notNull(),
     addedAt: int("addedAt", { mode: "timestamp" }).notNull(),
     updatedAt: int("updatedAt", { mode: "timestamp" }).notNull(),
+    /** Who added the title, when not the user themself (e.g. a group member). */
+    addedByUserId: text("addedByUserId").references(() => user.id, { onDelete: "set null" }),
+    /** Who last changed the status, when not the user themself. */
+    updatedByUserId: text("updatedByUserId").references(() => user.id, { onDelete: "set null" }),
   },
   (table) => [
     uniqueIndex("userTitleStatus_userId_titleId").on(table.userId, table.titleId),
@@ -344,6 +348,101 @@ export const userRatings = sqliteTable(
 );
 
 // ─── Platforms & Availability ────────────────────────────────────────
+
+// ─── Groups ──────────────────────────────────────────────────────────
+// A group is a circle of trust: every member can share titles, invite people
+// and manage other members. Sharing a title only sets defaults (who takes part
+// in a watch logged on it); watch history itself lives in the participants
+// tables above.
+
+export const groups = sqliteTable("groups", {
+  id: uuidPk(),
+  name: text("name").notNull(),
+  createdBy: text("createdBy").references(() => user.id, { onDelete: "set null" }),
+  createdAt: int("createdAt", { mode: "timestamp" }).notNull(),
+});
+
+/** Membership. A group is deleted with its last member (`groupMembers_cleanup` trigger). */
+export const groupMembers = sqliteTable(
+  "groupMembers",
+  {
+    groupId: text("groupId")
+      .notNull()
+      .references(() => groups.id, { onDelete: "cascade" }),
+    userId: text("userId")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    joinedAt: int("joinedAt", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    uniqueIndex("groupMembers_groupId_userId").on(table.groupId, table.userId),
+    index("groupMembers_userId").on(table.userId),
+  ],
+);
+
+/** Single-use invite links. Only a SHA-256 hash of the token is stored. */
+export const groupInvites = sqliteTable(
+  "groupInvites",
+  {
+    id: uuidPk(),
+    groupId: text("groupId")
+      .notNull()
+      .references(() => groups.id, { onDelete: "cascade" }),
+    tokenHash: text("tokenHash").notNull(),
+    createdBy: text("createdBy").references(() => user.id, { onDelete: "set null" }),
+    createdAt: int("createdAt", { mode: "timestamp" }).notNull(),
+    expiresAt: int("expiresAt", { mode: "timestamp" }).notNull(),
+    usedAt: int("usedAt", { mode: "timestamp" }),
+    usedBy: text("usedBy").references(() => user.id, { onDelete: "set null" }),
+    revokedAt: int("revokedAt", { mode: "timestamp" }),
+  },
+  (table) => [
+    uniqueIndex("groupInvites_tokenHash").on(table.tokenHash),
+    index("groupInvites_groupId").on(table.groupId),
+  ],
+);
+
+export const groupSharedTitles = sqliteTable(
+  "groupSharedTitles",
+  {
+    groupId: text("groupId")
+      .notNull()
+      .references(() => groups.id, { onDelete: "cascade" }),
+    titleId: text("titleId")
+      .notNull()
+      .references(() => titles.id, { onDelete: "cascade" }),
+    sharedBy: text("sharedBy").references(() => user.id, { onDelete: "set null" }),
+    sharedAt: int("sharedAt", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    uniqueIndex("groupSharedTitles_groupId_titleId").on(table.groupId, table.titleId),
+    index("groupSharedTitles_titleId").on(table.titleId),
+  ],
+);
+
+/** Members who watch a shared title along: the default participants of a new watch. */
+export const groupTitleFollowers = sqliteTable(
+  "groupTitleFollowers",
+  {
+    groupId: text("groupId")
+      .notNull()
+      .references(() => groups.id, { onDelete: "cascade" }),
+    titleId: text("titleId")
+      .notNull()
+      .references(() => titles.id, { onDelete: "cascade" }),
+    userId: text("userId")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+  },
+  (table) => [
+    uniqueIndex("groupTitleFollowers_groupId_titleId_userId").on(
+      table.groupId,
+      table.titleId,
+      table.userId,
+    ),
+    index("groupTitleFollowers_userId").on(table.userId),
+  ],
+);
 
 export const platforms = sqliteTable("platforms", {
   id: uuidPk(),

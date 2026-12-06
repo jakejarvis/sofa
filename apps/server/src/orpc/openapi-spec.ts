@@ -11,6 +11,7 @@ export const schemaConverters = [new ZodToJsonSchemaConverter()];
 export const openApiTags = [
   { name: "Titles", description: "Movie and TV show metadata" },
   { name: "Tracking", description: "Watch tracking, ratings, and status management" },
+  { name: "Groups", description: "Groups of people who watch together" },
   { name: "Library", description: "User library browsing and feeds" },
   { name: "Discover", description: "Search, trending, and content discovery" },
   { name: "People", description: "Cast and crew information" },

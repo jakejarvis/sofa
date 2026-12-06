@@ -17,18 +17,32 @@ import {
   userTitleStatus,
 } from "../schema";
 
+/**
+ * Set a user's status for a title. `actorUserId` is who made the change; when
+ * it is someone else (a group member), it is recorded on the row.
+ */
 export function upsertTitleStatus(
   userId: string,
   titleId: string,
   status: "watchlist" | "in_progress" | "completed",
   addedAt?: Date,
+  actorUserId: string = userId,
 ): void {
   const now = addedAt ?? new Date();
+  const byOther = actorUserId === userId ? null : actorUserId;
   db.insert(userTitleStatus)
-    .values({ userId, titleId, status, addedAt: now, updatedAt: now })
+    .values({
+      userId,
+      titleId,
+      status,
+      addedAt: now,
+      updatedAt: now,
+      addedByUserId: byOther,
+      updatedByUserId: byOther,
+    })
     .onConflictDoUpdate({
       target: [userTitleStatus.userId, userTitleStatus.titleId],
-      set: { status, updatedAt: now },
+      set: { status, updatedAt: now, updatedByUserId: byOther },
     })
     .run();
 }
@@ -101,34 +115,38 @@ export function insertEpisodeWatchEventTx(
   return event.id;
 }
 
+/** Log one movie watch. `participantIds` defaults to the actor alone. */
 export function insertMovieWatch(
   userId: string,
   titleId: string,
   watchedAt: Date,
   source: WatchSource,
+  participantIds: string[] = [userId],
 ): void {
   db.transaction((tx) => {
     insertMovieWatchEventTx(tx, titleId, {
       watchedAt,
       source,
       actorUserId: userId,
-      participantIds: [userId],
+      participantIds,
     });
   });
 }
 
+/** Log one episode watch. `participantIds` defaults to the actor alone. */
 export function insertEpisodeWatch(
   userId: string,
   episodeId: string,
   watchedAt: Date,
   source: WatchSource,
+  participantIds: string[] = [userId],
 ): void {
   db.transaction((tx) => {
     insertEpisodeWatchEventTx(tx, episodeId, {
       watchedAt,
       source,
       actorUserId: userId,
-      participantIds: [userId],
+      participantIds,
     });
   });
 }
@@ -162,41 +180,50 @@ export function getEpisodeTitleIds(episodeIds: string[]): Map<string, string> {
   return new Map(rows.map((r) => [r.episodeId, r.titleId]));
 }
 
+/**
+ * Mark episodes as watched for the actor and `participantIds` (default: the
+ * actor alone). Bulk marking records state, not rewatches: an episode gets one
+ * event whose participants are those who haven't watched it yet, or none if
+ * everyone has. Each participant's show moves to in_progress if it was unset
+ * or on the watchlist.
+ */
 export function batchInsertEpisodeWatchesTransaction(
   userId: string,
   episodeIds: string[],
-  source: "manual" | "import" | "plex" | "jellyfin" | "emby",
+  source: WatchSource,
   watchedAt?: Date,
+  participantIds: string[] = [userId],
 ): { titleId: string | null } {
   if (episodeIds.length === 0) return { titleId: null };
 
   let resultTitleId: string | null = null;
+  const people = [...new Set(participantIds)];
 
   db.transaction((tx) => {
     const now = watchedAt ?? new Date();
 
-    // Bulk marking records state, not rewatches (single-episode logEpisodeWatch is the rewatch path).
-    const alreadyWatched = new Set(
+    const watched = new Set(
       tx
-        .select({ episodeId: userEpisodeWatches.episodeId })
+        .select({ userId: userEpisodeWatches.userId, episodeId: userEpisodeWatches.episodeId })
         .from(userEpisodeWatches)
         .where(
           and(
-            eq(userEpisodeWatches.userId, userId),
+            inArray(userEpisodeWatches.userId, people),
             inArray(userEpisodeWatches.episodeId, episodeIds),
           ),
         )
         .all()
-        .map((w) => w.episodeId),
+        .map((w) => `${w.userId}:${w.episodeId}`),
     );
 
     for (const episodeId of new Set(episodeIds)) {
-      if (alreadyWatched.has(episodeId)) continue;
+      const missing = people.filter((p) => !watched.has(`${p}:${episodeId}`));
+      if (missing.length === 0) continue;
       insertEpisodeWatchEventTx(tx, episodeId, {
         watchedAt: now,
         source,
         actorUserId: userId,
-        participantIds: [userId],
+        participantIds: missing,
       });
     }
 
@@ -210,25 +237,29 @@ export function batchInsertEpisodeWatchesTransaction(
     const { titleId } = seasonRows[0];
     resultTitleId = titleId;
 
-    const existing = tx
-      .select()
-      .from(userTitleStatus)
-      .where(and(eq(userTitleStatus.userId, userId), eq(userTitleStatus.titleId, titleId)))
-      .get();
+    for (const participantId of people) {
+      const existing = tx
+        .select()
+        .from(userTitleStatus)
+        .where(and(eq(userTitleStatus.userId, participantId), eq(userTitleStatus.titleId, titleId)))
+        .get();
+      if (existing && existing.status !== "watchlist") continue;
 
-    if (!existing || existing.status === "watchlist") {
       const statusNow = new Date();
+      const byOther = participantId === userId ? null : userId;
       tx.insert(userTitleStatus)
         .values({
-          userId,
+          userId: participantId,
           titleId,
           status: "in_progress",
           addedAt: statusNow,
           updatedAt: statusNow,
+          addedByUserId: byOther,
+          updatedByUserId: byOther,
         })
         .onConflictDoUpdate({
           target: [userTitleStatus.userId, userTitleStatus.titleId],
-          set: { status: "in_progress", updatedAt: statusNow },
+          set: { status: "in_progress", updatedAt: statusNow, updatedByUserId: byOther },
         })
         .run();
     }
@@ -245,44 +276,6 @@ export function getAllEpisodeIdsForTitle(titleId: string): string[] {
     .where(eq(seasons.titleId, titleId))
     .all()
     .map((ep) => ep.id);
-}
-
-export function getExistingEpisodeWatchIds(userId: string, episodeIds: string[]): Set<string> {
-  if (episodeIds.length === 0) return new Set();
-  return new Set(
-    db
-      .select({ episodeId: userEpisodeWatches.episodeId })
-      .from(userEpisodeWatches)
-      .where(
-        and(
-          eq(userEpisodeWatches.userId, userId),
-          inArray(userEpisodeWatches.episodeId, episodeIds),
-        ),
-      )
-      .all()
-      .map((w) => w.episodeId),
-  );
-}
-
-export function batchInsertMissingEpisodeWatches(
-  userId: string,
-  episodeIds: string[],
-  existingWatches: Set<string>,
-  source: "manual" | "import" | "plex" | "jellyfin" | "emby",
-  watchedAt: Date,
-): void {
-  db.transaction((tx) => {
-    for (const episodeId of episodeIds) {
-      if (!existingWatches.has(episodeId)) {
-        insertEpisodeWatchEventTx(tx, episodeId, {
-          watchedAt,
-          source,
-          actorUserId: userId,
-          participantIds: [userId],
-        });
-      }
-    }
-  });
 }
 
 export function countDistinctEpisodeWatches(userId: string, episodeIds: string[]): number {
@@ -511,6 +504,8 @@ export function getMovieWatchHistory(userId: string, opts: WatchHistoryQueryOpti
   return db
     .select({
       watchId: userMovieWatches.id,
+      eventId: userMovieWatches.eventId,
+      actorUserId: userMovieWatches.actorUserId,
       watchedAt: userMovieWatches.watchedAt,
       source: userMovieWatches.source,
       titleId: titles.id,
@@ -544,6 +539,8 @@ export function getEpisodeWatchHistory(userId: string, opts: WatchHistoryQueryOp
   return db
     .select({
       watchId: userEpisodeWatches.id,
+      eventId: userEpisodeWatches.eventId,
+      actorUserId: userEpisodeWatches.actorUserId,
       watchedAt: userEpisodeWatches.watchedAt,
       source: userEpisodeWatches.source,
       titleId: titles.id,
@@ -564,4 +561,120 @@ export function getEpisodeWatchHistory(userId: string, opts: WatchHistoryQueryOp
     .orderBy(desc(userEpisodeWatches.watchedAt), desc(userEpisodeWatches.id))
     .limit(opts.limit)
     .all();
+}
+
+// ─── Shared watch events ────────────────────────────────────────────
+
+/** Participants of the given events, as `eventId → user ids` (in join order). */
+export function getEventParticipantIds(
+  kind: "movie" | "episode",
+  eventIds: string[],
+): Map<string, string[]> {
+  const result = new Map<string, string[]>();
+  if (eventIds.length === 0) return result;
+  const table = kind === "movie" ? movieWatchParticipants : episodeWatchParticipants;
+  const rows = db
+    .select({ eventId: table.eventId, userId: table.userId })
+    .from(table)
+    .where(inArray(table.eventId, eventIds))
+    .orderBy(table.id)
+    .all();
+  for (const { eventId, userId } of rows) {
+    const list = result.get(eventId) ?? [];
+    list.push(userId);
+    result.set(eventId, list);
+  }
+  return result;
+}
+
+/**
+ * Delete whole events ("remove for everyone"). Returns every user who took
+ * part, so their statuses can be updated.
+ */
+function deleteEventsTx(tx: Tx, kind: "movie" | "episode", eventIds: string[]): string[] {
+  if (eventIds.length === 0) return [];
+  const participants = kind === "movie" ? movieWatchParticipants : episodeWatchParticipants;
+  const events = kind === "movie" ? movieWatchEvents : episodeWatchEvents;
+  const userIds = tx
+    .selectDistinct({ userId: participants.userId })
+    .from(participants)
+    .where(inArray(participants.eventId, eventIds))
+    .all()
+    .map((r) => r.userId);
+  tx.delete(events).where(inArray(events.id, eventIds)).run();
+  return userIds;
+}
+
+/** Delete every event of these episodes that the user took part in. */
+export function deleteEpisodeEventsForEveryone(userId: string, episodeIds: string[]): string[] {
+  if (episodeIds.length === 0) return [];
+  return db.transaction((tx) => {
+    const eventIds = tx
+      .select({ eventId: episodeWatchParticipants.eventId })
+      .from(episodeWatchParticipants)
+      .where(
+        and(
+          eq(episodeWatchParticipants.userId, userId),
+          inArray(episodeWatchParticipants.episodeId, episodeIds),
+        ),
+      )
+      .all()
+      .map((r) => r.eventId);
+    return deleteEventsTx(tx, "episode", eventIds);
+  });
+}
+
+/** Delete every event of this movie that the user took part in. */
+export function deleteMovieEventsForEveryone(userId: string, titleId: string): string[] {
+  return db.transaction((tx) => {
+    const eventIds = tx
+      .select({ eventId: movieWatchParticipants.eventId })
+      .from(movieWatchParticipants)
+      .where(
+        and(eq(movieWatchParticipants.userId, userId), eq(movieWatchParticipants.titleId, titleId)),
+      )
+      .all()
+      .map((r) => r.eventId);
+    return deleteEventsTx(tx, "movie", eventIds);
+  });
+}
+
+/**
+ * Delete the event behind one of the user's watches (`watchId` is their
+ * participant id). Returns what was watched and who took part, or null if the
+ * watch isn't the user's.
+ */
+export function deleteWatchEventForEveryone(
+  userId: string,
+  kind: "movie" | "episode",
+  watchId: string,
+): { itemId: string; userIds: string[] } | null {
+  return db.transaction((tx) => {
+    let row: { eventId: string; itemId: string } | undefined;
+    if (kind === "movie") {
+      row = tx
+        .select({ eventId: movieWatchParticipants.eventId, itemId: movieWatchParticipants.titleId })
+        .from(movieWatchParticipants)
+        .where(
+          and(eq(movieWatchParticipants.id, watchId), eq(movieWatchParticipants.userId, userId)),
+        )
+        .get();
+    } else {
+      row = tx
+        .select({
+          eventId: episodeWatchParticipants.eventId,
+          itemId: episodeWatchParticipants.episodeId,
+        })
+        .from(episodeWatchParticipants)
+        .where(
+          and(
+            eq(episodeWatchParticipants.id, watchId),
+            eq(episodeWatchParticipants.userId, userId),
+          ),
+        )
+        .get();
+    }
+    if (!row) return null;
+    return { itemId: row.itemId, userIds: deleteEventsTx(tx, kind, [row.eventId]) };
+  });
 }

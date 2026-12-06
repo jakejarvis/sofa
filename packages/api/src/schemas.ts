@@ -69,10 +69,26 @@ export const WatchScope = z
   .enum(["movie", "episode", "season", "series"])
   .describe("What the IDs refer to: movie title, episode, season, or entire TV series");
 
+const ParticipantIds = z
+  .array(z.string().min(1))
+  .max(50)
+  .optional()
+  .describe(
+    "Users who watched along with you (you are always included). Must be members of your group. Defaults to the title's group followers if it is shared with your group, otherwise just you.",
+  );
+
+const ForEveryone = z
+  .boolean()
+  .optional()
+  .describe(
+    "Remove the whole watch events for every participant, instead of only removing yourself from them",
+  );
+
 export const WatchInput = z
   .object({
     scope: WatchScope,
     ids: z.array(z.string().min(1)).min(1).max(20000).describe("IDs to mark as watched"),
+    participantIds: ParticipantIds,
   })
   .meta({ description: "Mark one or more items as watched" });
 
@@ -80,6 +96,7 @@ export const UnwatchInput = z
   .object({
     scope: WatchScope,
     ids: z.array(z.string().min(1)).min(1).max(20000).describe("IDs to unwatch"),
+    forEveryone: ForEveryone,
   })
   .meta({ description: "Remove watch records for one or more items" });
 
@@ -154,6 +171,7 @@ export const DeleteWatchInput = z
   .object({
     kind: z.enum(["movie", "episode"]).describe("Whether the watch is a movie or an episode"),
     watchId: z.string().min(1).describe("Watch record ID (from the history list)"),
+    forEveryone: ForEveryone,
   })
   .meta({ description: "Identifies a single watch record to remove" });
 
@@ -169,15 +187,32 @@ export const LogWatchInput = z
         return ms >= MIN_WATCHED_AT_MS && ms <= Date.now() + MAX_FUTURE_SKEW_MS;
       }, "watchedAt must be between 1900-01-01 and now")
       .describe("ISO 8601 timestamp of when it was watched"),
+    participantIds: ParticipantIds,
   })
   .meta({ description: "A watch to log at a specific date and time" });
+
+export const PersonSummarySchema = z
+  .object({
+    id: z.string().describe("User ID"),
+    name: z.string().describe("Display name"),
+    image: z.string().nullable().describe("Avatar URL"),
+  })
+  .meta({ description: "A user of this Sofa instance" });
 
 export const WatchHistoryItemSchema = z
   .object({
     watchId: z.string().describe("Watch record ID"),
+    eventId: z.string().describe("Watch event ID, shared by everyone who watched together"),
     kind: z.enum(["movie", "episode"]).describe("Whether this watch is a movie or an episode"),
     watchedAt: z.string().describe("ISO 8601 timestamp of the watch"),
     source: watchSource.describe("How the watch was logged"),
+    actorUserId: z
+      .string()
+      .nullable()
+      .describe("Who logged the watch (null if their account was deleted)"),
+    participants: z
+      .array(PersonSummarySchema)
+      .describe("Everyone who watched it together, including you"),
     title: z
       .object({
         id: z.string().describe("Title ID"),
@@ -205,6 +240,162 @@ export const WatchHistoryListOutput = z
     nextCursor: z.string().nullable().describe("Cursor for the next page, or null at the end"),
   })
   .meta({ description: "A page of watch history" });
+
+// ─── Groups ────────────────────────────────────────────────────
+
+const GroupId = z.string().min(1).describe("Group ID");
+const GroupName = z.string().trim().min(1).max(100).describe("Group name");
+
+export const GroupMemberSchema = PersonSummarySchema.extend({
+  joinedAt: z.string().describe("ISO 8601 timestamp of when they joined"),
+}).meta({ description: "A member of a group" });
+
+export const GroupOutput = z
+  .object({
+    id: GroupId,
+    name: z.string().describe("Group name"),
+    createdAt: z.string().describe("ISO 8601 creation timestamp"),
+    members: z.array(GroupMemberSchema).describe("Members, in order of joining"),
+  })
+  .meta({ description: "A group of people who watch together" });
+
+export const MyGroupOutput = z
+  .object({ group: GroupOutput.nullable().describe("Your group, or null if you have none") })
+  .meta({ description: "The current user's group" });
+
+export const CreateGroupInput = z.object({ name: GroupName });
+export const RenameGroupInput = z.object({ groupId: GroupId, name: GroupName });
+export const GroupIdInput = z.object({ groupId: GroupId });
+export const GroupMemberInput = z.object({
+  groupId: GroupId,
+  userId: z.string().min(1).describe("Member's user ID"),
+});
+
+export const GroupInviteSchema = z
+  .object({
+    id: z.string().describe("Invite ID"),
+    createdAt: z.string().describe("ISO 8601 creation timestamp"),
+    expiresAt: z.string().describe("ISO 8601 expiry timestamp"),
+    createdBy: z.string().nullable().describe("User who created the invite"),
+  })
+  .meta({ description: "An unused invite link" });
+
+export const CreatedGroupInviteOutput = GroupInviteSchema.extend({
+  token: z
+    .string()
+    .describe("Secret invite token. Only returned once; build the invite link from it."),
+}).meta({ description: "A newly created invite" });
+
+export const RevokeGroupInviteInput = z.object({
+  groupId: GroupId,
+  inviteId: z.string().min(1).describe("Invite ID"),
+});
+
+export const GroupInviteTokenInput = z.object({
+  token: z.string().min(1).max(200).describe("Invite token from the invite link"),
+});
+
+export const GroupInvitePreviewOutput = z
+  .object({
+    group: GroupOutput,
+    expiresAt: z.string().describe("ISO 8601 expiry timestamp"),
+    alreadyMember: z.boolean().describe("True if you are already a member of this group"),
+  })
+  .meta({ description: "The group an invite leads to" });
+
+export const GroupTitleInput = z.object({
+  groupId: GroupId,
+  titleId: z.string().min(1).describe("Title ID"),
+});
+
+export const SetFollowingInput = GroupTitleInput.extend({
+  userId: z
+    .string()
+    .min(1)
+    .optional()
+    .describe("Member to change (defaults to you; any member may change it for another)"),
+  follow: z.boolean().describe("Whether the member watches this title along with the group"),
+});
+
+export const CatchUpInput = GroupTitleInput.extend({
+  userId: z.string().min(1).optional().describe("Member to catch up (defaults to you)"),
+});
+
+export const CatchUpOutput = z.object({
+  added: z.number().describe("Number of episodes (or movies) added to the member's history"),
+});
+
+export const SharedTitleChoice = z
+  .enum(["caught_up", "watchlist", "not_interested"])
+  .describe(
+    "caught_up: add the group's earlier watches to the member's history; watchlist: follow without history; not_interested: stop following",
+  );
+
+export const ReviewSharedTitlesInput = z.object({
+  groupId: GroupId,
+  userId: z.string().min(1).optional().describe("Member to apply this for (defaults to you)"),
+  items: z
+    .array(z.object({ titleId: z.string().min(1), choice: SharedTitleChoice }))
+    .min(1)
+    .max(1000)
+    .describe("A choice per shared title"),
+});
+
+export const SharedTitleSchema = z
+  .object({
+    title: z.object({
+      id: z.string().describe("Title ID"),
+      tmdbId: z.number().describe("TMDB ID"),
+      title: z.string().describe("Display title"),
+      type: z.enum(["movie", "tv"]).describe("Title type"),
+      posterPath: z.string().nullable().describe("Poster image URL"),
+      posterThumbHash: z.string().nullable().describe("Poster ThumbHash placeholder"),
+    }),
+    sharedBy: z.string().nullable().describe("User who shared it"),
+    sharedAt: z.string().describe("ISO 8601 timestamp of sharing"),
+    followerIds: z.array(z.string()).describe("Members who watch it along"),
+    myStatus: z
+      .enum(["watchlist", "in_progress", "completed"])
+      .nullable()
+      .describe("Your stored status for the title"),
+    myWatched: z.number().describe("Episodes (1 for a watched movie) you have watched"),
+    groupWatched: z.number().describe("Most episodes watched by any member"),
+    total: z.number().describe("Episodes the title has (1 for a movie)"),
+    catchUpCount: z
+      .number()
+      .describe("Episodes (or the movie) other members watched that you haven't"),
+  })
+  .meta({ description: "A title shared with a group" });
+
+export const SharedTitlesOutput = z.object({ items: z.array(SharedTitleSchema) });
+
+export const TitleGroupStateOutput = z
+  .object({
+    state: z
+      .object({
+        groupId: GroupId,
+        groupName: z.string().describe("Group name"),
+        shared: z.boolean().describe("Whether the title is shared with the group"),
+        sharedBy: z.string().nullable().describe("User who shared it"),
+        sharedAt: z.string().nullable().describe("ISO 8601 timestamp of sharing"),
+        defaultParticipantIds: z
+          .array(z.string())
+          .describe("Who takes part in a watch you log on this title by default"),
+        members: z.array(
+          PersonSummarySchema.extend({
+            following: z.boolean().describe("Whether they watch this title along"),
+            watched: z.number().describe("Episodes (1 for a watched movie) they have watched"),
+            total: z.number().describe("Episodes the title has (1 for a movie)"),
+            catchUpCount: z
+              .number()
+              .describe("Episodes (or the movie) other members watched that they haven't"),
+          }),
+        ),
+      })
+      .nullable()
+      .describe("Null if you are not in a group"),
+  })
+  .meta({ description: "A title as seen by your group" });
 
 // ─── Integration inputs ────────────────────────────────────────
 
@@ -617,6 +808,11 @@ export const LibraryStatsOutput = z
   })
   .meta({ description: "Aggregate library statistics" });
 
+const SharedWithField = z
+  .array(PersonSummarySchema)
+  .nullable()
+  .describe("Other group members who follow the title if it is shared with your group, else null");
+
 export const ContinueWatchingOutput = z
   .object({
     items: z.array(
@@ -647,6 +843,7 @@ export const ContinueWatchingOutput = z
             .describe("Next unwatched episode, or null if all caught up"),
           totalEpisodes: z.number().describe("Total episodes across all seasons"),
           watchedEpisodes: z.number().describe("Episodes the user has watched"),
+          sharedWith: SharedWithField,
         })
         .meta({ description: "An in-progress show with watch progress" }),
     ),
@@ -657,7 +854,7 @@ export const ContinueWatchingOutput = z
 
 // ─── Library (filtered) ───────────────────────────────────────
 
-export const LibraryListInput = z
+export const LibraryFilterInput = z
   .object({
     search: z.string().max(200).optional().describe("Search within library by title name"),
     statuses: z
@@ -675,22 +872,40 @@ export const LibraryListInput = z
       .boolean()
       .optional()
       .describe("Only show titles available on the user's streaming services"),
-    sortBy: z
-      .enum([
-        "title",
-        "added_at",
-        "release_date",
-        "popularity",
-        "user_rating",
-        "vote_average",
-        "last_watched",
-      ])
-      .default("added_at")
-      .describe("Sort field"),
-    sortDirection: z.enum(["asc", "desc"]).default("desc").describe("Sort direction"),
+    shared: z.boolean().optional().describe("Only show titles shared with your group"),
   })
+  .meta({ description: "Filters for the library" });
+
+export const LibraryListInput = LibraryFilterInput.extend({
+  sortBy: z
+    .enum([
+      "title",
+      "added_at",
+      "release_date",
+      "popularity",
+      "user_rating",
+      "vote_average",
+      "last_watched",
+    ])
+    .default("added_at")
+    .describe("Sort field"),
+  sortDirection: z.enum(["asc", "desc"]).default("desc").describe("Sort direction"),
+})
   .merge(PaginatedInput)
   .meta({ description: "Filters, sorting, and pagination for the library" });
+
+export const ShareLibraryInput = z.object({
+  groupId: z.string().min(1).describe("Group ID"),
+  share: z.boolean().describe("True to share the matching titles, false to stop sharing them"),
+  filters: LibraryFilterInput.describe(
+    "Which titles of your library to change, with the same filters as the library list",
+  ),
+});
+
+export const ShareLibraryOutput = z.object({
+  matched: z.number().describe("Library titles matching the filters"),
+  changed: z.number().describe("Titles that were newly shared or unshared"),
+});
 
 export const LibraryListOutput = z
   .object({
@@ -711,6 +926,7 @@ export const LibraryListOutput = z
           voteAverage: z.number().nullable().describe("Average rating (0-10)"),
           userStatus: displayStatusEnum.nullable().describe("User's display status"),
           userRating: z.number().nullable().describe("User's star rating (1-5), or null"),
+          sharedWith: SharedWithField,
         })
         .meta({ description: "A library item with user status and rating" }),
     ),
@@ -1324,3 +1540,5 @@ export type NormalizedImport = z.infer<typeof NormalizedImportSchema>;
 export type UpcomingItem = z.infer<typeof UpcomingItemSchema>;
 export type AdminSettings = z.infer<typeof AdminSettingsOutput>;
 export type WatchScopeType = z.infer<typeof WatchScope>;
+export type GroupOutputType = z.infer<typeof GroupOutput>;
+export type SharedTitleChoiceType = z.infer<typeof SharedTitleChoice>;

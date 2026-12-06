@@ -1608,6 +1608,10 @@ msgstr "Go to settings"
 msgid "Go to upcoming"
 msgstr "Go to upcoming"
 
+#: packages/i18n/src/errors.ts
+msgid "Group not found"
+msgstr "Group not found"
+
 #: apps/web/src/routes/setup.tsx
 msgid "Head to <0>themoviedb.org{linkIcon}</0> and sign up for a free account."
 msgstr "Head to <0>themoviedb.org{linkIcon}</0> and sign up for a free account."
@@ -3419,6 +3423,10 @@ msgid "This import cannot be cancelled"
 msgstr "This import cannot be cancelled"
 
 #: packages/i18n/src/errors.ts
+msgid "This invite link is invalid, expired, or has already been used"
+msgstr "This invite link is invalid, expired, or has already been used"
+
+#: packages/i18n/src/errors.ts
 msgid "This job is already running"
 msgstr "This job is already running"
 
@@ -3438,6 +3446,10 @@ msgstr ""
 #: apps/web/src/routes/__root.tsx
 msgid "This page was left on the cutting room floor. It may have been moved, removed, or never made it past the screenplay."
 msgstr ""
+
+#: packages/i18n/src/errors.ts
+msgid "This person is not a member of the group"
+msgstr "This person is not a member of the group"
 
 #: apps/native/src/app/(tabs)/(settings)/index.tsx
 #: apps/web/src/routes/_app/settings.tsx
@@ -3975,6 +3987,14 @@ msgstr "Year"
 #: packages/i18n/src/date-buckets.ts
 msgid "Yesterday"
 msgstr "Yesterday"
+
+#: packages/i18n/src/errors.ts
+msgid "You are already in a group. Leave it first to join another one."
+msgstr "You are already in a group. Leave it first to join another one."
+
+#: packages/i18n/src/errors.ts
+msgid "You can only log watches for members of your group"
+msgstr "You can only log watches for members of your group"
 
 #: apps/native/src/app/(tabs)/(settings)/index.tsx
 msgid "You'll be signed out to change the server URL."

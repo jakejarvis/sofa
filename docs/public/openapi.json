@@ -33,6 +33,10 @@
       "description": "Watch tracking, ratings, and status management"
     },
     {
+      "name": "Groups",
+      "description": "Groups of people who watch together"
+    },
+    {
       "name": "Library",
       "description": "User library browsing and feeds"
     },
@@ -629,6 +633,40 @@
         "additionalProperties": false,
         "description": "A recommended title"
       },
+      "BadRequest": {
+        "title": "BAD_REQUEST",
+        "type": "object",
+        "properties": {
+          "defined": {
+            "const": true
+          },
+          "code": {
+            "const": "BAD_REQUEST"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "const": "INVALID_PARTICIPANTS"
+              }
+            },
+            "required": [
+              "code"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "defined",
+          "code",
+          "message",
+          "data"
+        ]
+      },
       "NotFound2": {
         "title": "NOT_FOUND",
         "type": "object",
@@ -684,6 +722,257 @@
                 "enum": [
                   "TITLE_NOT_FOUND",
                   "EPISODE_NOT_FOUND"
+                ]
+              }
+            },
+            "required": [
+              "code"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "defined",
+          "code",
+          "message",
+          "data"
+        ]
+      },
+      "Conflict": {
+        "title": "CONFLICT",
+        "type": "object",
+        "properties": {
+          "defined": {
+            "const": true
+          },
+          "code": {
+            "const": "CONFLICT"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "const": "ALREADY_IN_GROUP"
+              }
+            },
+            "required": [
+              "code"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "defined",
+          "code",
+          "message",
+          "data"
+        ]
+      },
+      "NotFound4": {
+        "title": "NOT_FOUND",
+        "type": "object",
+        "properties": {
+          "defined": {
+            "const": true
+          },
+          "code": {
+            "const": "NOT_FOUND"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "const": "GROUP_NOT_FOUND"
+              }
+            },
+            "required": [
+              "code"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "defined",
+          "code",
+          "message",
+          "data"
+        ]
+      },
+      "NotFound5": {
+        "title": "NOT_FOUND",
+        "type": "object",
+        "properties": {
+          "defined": {
+            "const": true
+          },
+          "code": {
+            "const": "NOT_FOUND"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "GROUP_NOT_FOUND",
+                  "GROUP_MEMBER_NOT_FOUND"
+                ]
+              }
+            },
+            "required": [
+              "code"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "defined",
+          "code",
+          "message",
+          "data"
+        ]
+      },
+      "NotFound6": {
+        "title": "NOT_FOUND",
+        "type": "object",
+        "properties": {
+          "defined": {
+            "const": true
+          },
+          "code": {
+            "const": "NOT_FOUND"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "GROUP_NOT_FOUND",
+                  "GROUP_INVITE_INVALID"
+                ]
+              }
+            },
+            "required": [
+              "code"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "defined",
+          "code",
+          "message",
+          "data"
+        ]
+      },
+      "NotFound7": {
+        "title": "NOT_FOUND",
+        "type": "object",
+        "properties": {
+          "defined": {
+            "const": true
+          },
+          "code": {
+            "const": "NOT_FOUND"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "const": "GROUP_INVITE_INVALID"
+              }
+            },
+            "required": [
+              "code"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "defined",
+          "code",
+          "message",
+          "data"
+        ]
+      },
+      "NotFound8": {
+        "title": "NOT_FOUND",
+        "type": "object",
+        "properties": {
+          "defined": {
+            "const": true
+          },
+          "code": {
+            "const": "NOT_FOUND"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "GROUP_NOT_FOUND",
+                  "TITLE_NOT_FOUND"
+                ]
+              }
+            },
+            "required": [
+              "code"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "defined",
+          "code",
+          "message",
+          "data"
+        ]
+      },
+      "NotFound9": {
+        "title": "NOT_FOUND",
+        "type": "object",
+        "properties": {
+          "defined": {
+            "const": true
+          },
+          "code": {
+            "const": "NOT_FOUND"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "GROUP_NOT_FOUND",
+                  "GROUP_MEMBER_NOT_FOUND",
+                  "TITLE_NOT_FOUND"
                 ]
               }
             },
@@ -989,7 +1278,7 @@
         "additionalProperties": false,
         "description": "A person's credit in a movie or TV show"
       },
-      "NotFound4": {
+      "NotFound10": {
         "title": "NOT_FOUND",
         "type": "object",
         "properties": {
@@ -1127,7 +1416,7 @@
         "additionalProperties": false,
         "description": "A media server integration configuration"
       },
-      "NotFound5": {
+      "NotFound11": {
         "title": "NOT_FOUND",
         "type": "object",
         "properties": {
@@ -1196,7 +1485,7 @@
         "additionalProperties": false,
         "description": "A database backup file"
       },
-      "NotFound6": {
+      "NotFound12": {
         "title": "NOT_FOUND",
         "type": "object",
         "properties": {
@@ -1230,7 +1519,7 @@
           "data"
         ]
       },
-      "BadRequest": {
+      "BadRequest2": {
         "title": "BAD_REQUEST",
         "type": "object",
         "properties": {
@@ -1264,7 +1553,7 @@
           "data"
         ]
       },
-      "BadRequest2": {
+      "BadRequest3": {
         "title": "BAD_REQUEST",
         "type": "object",
         "properties": {
@@ -1298,7 +1587,7 @@
           "data"
         ]
       },
-      "NotFound7": {
+      "NotFound13": {
         "title": "NOT_FOUND",
         "type": "object",
         "properties": {
@@ -1332,7 +1621,7 @@
           "data"
         ]
       },
-      "Conflict": {
+      "Conflict2": {
         "title": "CONFLICT",
         "type": "object",
         "properties": {
@@ -1678,7 +1967,7 @@
         "additionalProperties": false,
         "description": "Status of a background cron job"
       },
-      "BadRequest3": {
+      "BadRequest4": {
         "title": "BAD_REQUEST",
         "type": "object",
         "properties": {
@@ -1712,7 +2001,7 @@
           "data"
         ]
       },
-      "BadRequest4": {
+      "BadRequest5": {
         "title": "BAD_REQUEST",
         "type": "object",
         "properties": {
@@ -1746,7 +2035,7 @@
           "data"
         ]
       },
-      "Conflict2": {
+      "Conflict3": {
         "title": "CONFLICT",
         "type": "object",
         "properties": {
@@ -1780,7 +2069,7 @@
           "data"
         ]
       },
-      "BadRequest5": {
+      "BadRequest6": {
         "title": "BAD_REQUEST",
         "type": "object",
         "properties": {
@@ -2043,6 +2332,15 @@
                       "minLength": 1
                     },
                     "description": "IDs to mark as watched"
+                  },
+                  "participantIds": {
+                    "description": "Users who watched along with you (you are always included). Must be members of your group. Defaults to the title's group followers if it is shared with your group, otherwise just you.",
+                    "maxItems": 50,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
                   }
                 },
                 "required": [
@@ -2057,6 +2355,23 @@
         "responses": {
           "200": {
             "description": "OK"
+          },
+          "400": {
+            "description": "Participants must be members of your group",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/BadRequest"
+                    },
+                    {
+                      "$ref": "#/components/schemas/UndefinedError"
+                    }
+                  ]
+                }
+              }
+            }
           }
         }
       }
@@ -2095,6 +2410,10 @@
                       "minLength": 1
                     },
                     "description": "IDs to unwatch"
+                  },
+                  "forEveryone": {
+                    "description": "Remove the whole watch events for every participant, instead of only removing yourself from them",
+                    "type": "boolean"
                   }
                 },
                 "required": [
@@ -2497,6 +2816,10 @@
                             "type": "string",
                             "description": "Watch record ID"
                           },
+                          "eventId": {
+                            "type": "string",
+                            "description": "Watch event ID, shared by everyone who watched together"
+                          },
                           "kind": {
                             "type": "string",
                             "enum": [
@@ -2519,6 +2842,44 @@
                               "emby"
                             ],
                             "description": "How the watch was logged"
+                          },
+                          "actorUserId": {
+                            "description": "Who logged the watch (null if their account was deleted)",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "participants": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "description": "User ID"
+                                },
+                                "name": {
+                                  "type": "string",
+                                  "description": "Display name"
+                                },
+                                "image": {
+                                  "description": "Avatar URL",
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "name",
+                                "image"
+                              ],
+                              "additionalProperties": false,
+                              "description": "A user of this Sofa instance"
+                            },
+                            "description": "Everyone who watched it together, including you"
                           },
                           "title": {
                             "type": "object",
@@ -2606,9 +2967,12 @@
                         },
                         "required": [
                           "watchId",
+                          "eventId",
                           "kind",
                           "watchedAt",
                           "source",
+                          "actorUserId",
+                          "participants",
                           "title",
                           "episode"
                         ],
@@ -2665,6 +3029,10 @@
                     "type": "string",
                     "minLength": 1,
                     "description": "Watch record ID (from the history list)"
+                  },
+                  "forEveryone": {
+                    "description": "Remove the whole watch events for every participant, instead of only removing yourself from them",
+                    "type": "boolean"
                   }
                 },
                 "required": [
@@ -2733,6 +3101,15 @@
                     "format": "date-time",
                     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
                     "description": "ISO 8601 timestamp of when it was watched"
+                  },
+                  "participantIds": {
+                    "description": "Users who watched along with you (you are always included). Must be members of your group. Defaults to the title's group followers if it is shared with your group, otherwise just you.",
+                    "maxItems": 50,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
                   }
                 },
                 "required": [
@@ -2749,6 +3126,23 @@
           "200": {
             "description": "OK"
           },
+          "400": {
+            "description": "Participants must be members of your group",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/BadRequest"
+                    },
+                    {
+                      "$ref": "#/components/schemas/UndefinedError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
           "404": {
             "description": "Title or episode not found",
             "content": {
@@ -2757,6 +3151,1809 @@
                   "oneOf": [
                     {
                       "$ref": "#/components/schemas/NotFound3"
+                    },
+                    {
+                      "$ref": "#/components/schemas/UndefinedError"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/groups/mine": {
+      "get": {
+        "operationId": "groups.mine",
+        "summary": "Get your group",
+        "description": "Fetch the group you belong to, with its members. Returns null when you are not in a group.",
+        "tags": [
+          "Groups"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "group": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "minLength": 1,
+                              "description": "Group ID"
+                            },
+                            "name": {
+                              "type": "string",
+                              "description": "Group name"
+                            },
+                            "createdAt": {
+                              "type": "string",
+                              "description": "ISO 8601 creation timestamp"
+                            },
+                            "members": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "description": "User ID"
+                                  },
+                                  "name": {
+                                    "type": "string",
+                                    "description": "Display name"
+                                  },
+                                  "image": {
+                                    "description": "Avatar URL",
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
+                                  "joinedAt": {
+                                    "type": "string",
+                                    "description": "ISO 8601 timestamp of when they joined"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "name",
+                                  "image",
+                                  "joinedAt"
+                                ],
+                                "additionalProperties": false,
+                                "description": "A member of a group"
+                              },
+                              "description": "Members, in order of joining"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "name",
+                            "createdAt",
+                            "members"
+                          ],
+                          "additionalProperties": false,
+                          "description": "A group of people who watch together"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Your group, or null if you have none"
+                    }
+                  },
+                  "required": [
+                    "group"
+                  ],
+                  "additionalProperties": false,
+                  "description": "The current user's group"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/groups": {
+      "post": {
+        "operationId": "groups.create",
+        "summary": "Create a group",
+        "description": "Create a group with you as its first member. You can be in one group at a time.",
+        "tags": [
+          "Groups"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "description": "Group name"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Group ID"
+                    },
+                    "name": {
+                      "type": "string",
+                      "description": "Group name"
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "description": "ISO 8601 creation timestamp"
+                    },
+                    "members": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "description": "User ID"
+                          },
+                          "name": {
+                            "type": "string",
+                            "description": "Display name"
+                          },
+                          "image": {
+                            "description": "Avatar URL",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "joinedAt": {
+                            "type": "string",
+                            "description": "ISO 8601 timestamp of when they joined"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "image",
+                          "joinedAt"
+                        ],
+                        "additionalProperties": false,
+                        "description": "A member of a group"
+                      },
+                      "description": "Members, in order of joining"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "createdAt",
+                    "members"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A group of people who watch together"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Already in a group",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Conflict"
+                    },
+                    {
+                      "$ref": "#/components/schemas/UndefinedError"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/groups/{groupId}/name": {
+      "put": {
+        "operationId": "groups.rename",
+        "summary": "Rename a group",
+        "description": "Change the group's name. Any member can do this.",
+        "tags": [
+          "Groups"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "required": true,
+            "name": "groupId",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Group ID"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "description": "Group name"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "404": {
+            "description": "Group not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/NotFound4"
+                    },
+                    {
+                      "$ref": "#/components/schemas/UndefinedError"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/groups/{groupId}/leave": {
+      "post": {
+        "operationId": "groups.leave",
+        "summary": "Leave a group",
+        "description": "Leave the group. Your watch history is kept. The group is deleted when its last member leaves.",
+        "tags": [
+          "Groups"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "required": true,
+            "name": "groupId",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Group ID"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "404": {
+            "description": "Group not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/NotFound4"
+                    },
+                    {
+                      "$ref": "#/components/schemas/UndefinedError"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/groups/{groupId}/members/remove": {
+      "post": {
+        "operationId": "groups.removeMember",
+        "summary": "Remove a member",
+        "description": "Remove a member from the group. Any member can do this. Their watch history is kept.",
+        "tags": [
+          "Groups"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "required": true,
+            "name": "groupId",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Group ID"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "userId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Member's user ID"
+                  }
+                },
+                "required": [
+                  "userId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "404": {
+            "description": "Group or member not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/NotFound5"
+                    },
+                    {
+                      "$ref": "#/components/schemas/UndefinedError"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/groups/{groupId}/invites": {
+      "get": {
+        "operationId": "groups.invites",
+        "summary": "List invites",
+        "description": "List the group's unused, unexpired invites. Tokens are not returned.",
+        "tags": [
+          "Groups"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "required": true,
+            "name": "groupId",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Group ID"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "description": "Invite ID"
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "description": "ISO 8601 creation timestamp"
+                          },
+                          "expiresAt": {
+                            "type": "string",
+                            "description": "ISO 8601 expiry timestamp"
+                          },
+                          "createdBy": {
+                            "description": "User who created the invite",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "createdAt",
+                          "expiresAt",
+                          "createdBy"
+                        ],
+                        "additionalProperties": false,
+                        "description": "An unused invite link"
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Group not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/NotFound4"
+                    },
+                    {
+                      "$ref": "#/components/schemas/UndefinedError"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "groups.createInvite",
+        "summary": "Create an invite",
+        "description": "Create a single-use invite that is valid for 7 days. The token is only returned in this response.",
+        "tags": [
+          "Groups"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "required": true,
+            "name": "groupId",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Group ID"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "Invite ID"
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "description": "ISO 8601 creation timestamp"
+                    },
+                    "expiresAt": {
+                      "type": "string",
+                      "description": "ISO 8601 expiry timestamp"
+                    },
+                    "createdBy": {
+                      "description": "User who created the invite",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "token": {
+                      "type": "string",
+                      "description": "Secret invite token. Only returned once; build the invite link from it."
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "createdAt",
+                    "expiresAt",
+                    "createdBy",
+                    "token"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A newly created invite"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Group not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/NotFound4"
+                    },
+                    {
+                      "$ref": "#/components/schemas/UndefinedError"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/groups/{groupId}/invites/revoke": {
+      "post": {
+        "operationId": "groups.revokeInvite",
+        "summary": "Revoke an invite",
+        "description": "Revoke an unused invite.",
+        "tags": [
+          "Groups"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "required": true,
+            "name": "groupId",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Group ID"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "inviteId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Invite ID"
+                  }
+                },
+                "required": [
+                  "inviteId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "404": {
+            "description": "Group or invite not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/NotFound6"
+                    },
+                    {
+                      "$ref": "#/components/schemas/UndefinedError"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/groups/invites/preview": {
+      "post": {
+        "operationId": "groups.previewInvite",
+        "summary": "Preview an invite",
+        "description": "Show which group an invite leads to, without joining it.",
+        "tags": [
+          "Groups"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "Invite token from the invite link"
+                  }
+                },
+                "required": [
+                  "token"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "group": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Group ID"
+                        },
+                        "name": {
+                          "type": "string",
+                          "description": "Group name"
+                        },
+                        "createdAt": {
+                          "type": "string",
+                          "description": "ISO 8601 creation timestamp"
+                        },
+                        "members": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "description": "User ID"
+                              },
+                              "name": {
+                                "type": "string",
+                                "description": "Display name"
+                              },
+                              "image": {
+                                "description": "Avatar URL",
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "joinedAt": {
+                                "type": "string",
+                                "description": "ISO 8601 timestamp of when they joined"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "name",
+                              "image",
+                              "joinedAt"
+                            ],
+                            "additionalProperties": false,
+                            "description": "A member of a group"
+                          },
+                          "description": "Members, in order of joining"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "createdAt",
+                        "members"
+                      ],
+                      "additionalProperties": false,
+                      "description": "A group of people who watch together"
+                    },
+                    "expiresAt": {
+                      "type": "string",
+                      "description": "ISO 8601 expiry timestamp"
+                    },
+                    "alreadyMember": {
+                      "type": "boolean",
+                      "description": "True if you are already a member of this group"
+                    }
+                  },
+                  "required": [
+                    "group",
+                    "expiresAt",
+                    "alreadyMember"
+                  ],
+                  "additionalProperties": false,
+                  "description": "The group an invite leads to"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Invite is invalid, expired or used",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/NotFound7"
+                    },
+                    {
+                      "$ref": "#/components/schemas/UndefinedError"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/groups/invites/accept": {
+      "post": {
+        "operationId": "groups.acceptInvite",
+        "summary": "Join a group",
+        "description": "Join the group an invite leads to. The invite is used up.",
+        "tags": [
+          "Groups"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "Invite token from the invite link"
+                  }
+                },
+                "required": [
+                  "token"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Group ID"
+                    },
+                    "name": {
+                      "type": "string",
+                      "description": "Group name"
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "description": "ISO 8601 creation timestamp"
+                    },
+                    "members": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "description": "User ID"
+                          },
+                          "name": {
+                            "type": "string",
+                            "description": "Display name"
+                          },
+                          "image": {
+                            "description": "Avatar URL",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "joinedAt": {
+                            "type": "string",
+                            "description": "ISO 8601 timestamp of when they joined"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "image",
+                          "joinedAt"
+                        ],
+                        "additionalProperties": false,
+                        "description": "A member of a group"
+                      },
+                      "description": "Members, in order of joining"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "createdAt",
+                    "members"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A group of people who watch together"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Invite is invalid, expired or used",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/NotFound7"
+                    },
+                    {
+                      "$ref": "#/components/schemas/UndefinedError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Already in a group",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Conflict"
+                    },
+                    {
+                      "$ref": "#/components/schemas/UndefinedError"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/groups/{groupId}/titles/share": {
+      "post": {
+        "operationId": "groups.share",
+        "summary": "Share a title",
+        "description": "Share a title with the group. Every member follows it, so watches logged on it include them by default. No watch history is copied.",
+        "tags": [
+          "Groups"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "required": true,
+            "name": "groupId",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Group ID"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "titleId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Title ID"
+                  }
+                },
+                "required": [
+                  "titleId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "404": {
+            "description": "Group or title not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/NotFound8"
+                    },
+                    {
+                      "$ref": "#/components/schemas/UndefinedError"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/groups/{groupId}/titles/share-library": {
+      "post": {
+        "operationId": "groups.shareLibrary",
+        "summary": "Share library titles in bulk",
+        "description": "Share, or stop sharing, every title in your library that matches the filters (the same filters as the library list). Newly shared titles are followed by every member.",
+        "tags": [
+          "Groups"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "required": true,
+            "name": "groupId",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Group ID"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "share": {
+                    "type": "boolean",
+                    "description": "True to share the matching titles, false to stop sharing them"
+                  },
+                  "filters": {
+                    "type": "object",
+                    "properties": {
+                      "search": {
+                        "description": "Search within library by title name",
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "statuses": {
+                        "description": "Filter by display statuses (multi-select)",
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "in_watchlist",
+                            "watching",
+                            "caught_up",
+                            "completed"
+                          ]
+                        }
+                      },
+                      "type": {
+                        "description": "Filter by media type",
+                        "type": "string",
+                        "enum": [
+                          "movie",
+                          "tv"
+                        ]
+                      },
+                      "genreId": {
+                        "description": "Filter by TMDB genre ID",
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "ratingMin": {
+                        "description": "Minimum user star rating",
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 5
+                      },
+                      "ratingMax": {
+                        "description": "Maximum user star rating",
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 5
+                      },
+                      "yearMin": {
+                        "description": "Minimum release year",
+                        "type": "integer",
+                        "minimum": 1900,
+                        "maximum": 2100
+                      },
+                      "yearMax": {
+                        "description": "Maximum release year",
+                        "type": "integer",
+                        "minimum": 1900,
+                        "maximum": 2100
+                      },
+                      "contentRating": {
+                        "description": "Content rating filter (e.g. PG-13, TV-MA)",
+                        "type": "string"
+                      },
+                      "onMyServices": {
+                        "description": "Only show titles available on the user's streaming services",
+                        "type": "boolean"
+                      },
+                      "shared": {
+                        "description": "Only show titles shared with your group",
+                        "type": "boolean"
+                      }
+                    },
+                    "description": "Which titles of your library to change, with the same filters as the library list"
+                  }
+                },
+                "required": [
+                  "share",
+                  "filters"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "matched": {
+                      "type": "number",
+                      "description": "Library titles matching the filters"
+                    },
+                    "changed": {
+                      "type": "number",
+                      "description": "Titles that were newly shared or unshared"
+                    }
+                  },
+                  "required": [
+                    "matched",
+                    "changed"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Group not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/NotFound4"
+                    },
+                    {
+                      "$ref": "#/components/schemas/UndefinedError"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/groups/{groupId}/titles/unshare": {
+      "post": {
+        "operationId": "groups.unshare",
+        "summary": "Stop sharing a title",
+        "description": "Stop sharing a title. Everyone keeps their watch history.",
+        "tags": [
+          "Groups"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "required": true,
+            "name": "groupId",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Group ID"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "titleId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Title ID"
+                  }
+                },
+                "required": [
+                  "titleId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "404": {
+            "description": "Group not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/NotFound4"
+                    },
+                    {
+                      "$ref": "#/components/schemas/UndefinedError"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/groups/{groupId}/titles/follow": {
+      "post": {
+        "operationId": "groups.setFollowing",
+        "summary": "Follow or unfollow a shared title",
+        "description": "Choose whether a member watches a shared title along with the group.",
+        "tags": [
+          "Groups"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "required": true,
+            "name": "groupId",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Group ID"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "titleId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Title ID"
+                  },
+                  "userId": {
+                    "description": "Member to change (defaults to you; any member may change it for another)",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "follow": {
+                    "type": "boolean",
+                    "description": "Whether the member watches this title along with the group"
+                  }
+                },
+                "required": [
+                  "titleId",
+                  "follow"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "404": {
+            "description": "Group, member or title not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/NotFound9"
+                    },
+                    {
+                      "$ref": "#/components/schemas/UndefinedError"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/groups/{groupId}/titles": {
+      "get": {
+        "operationId": "groups.sharedTitles",
+        "summary": "List shared titles",
+        "description": "List the titles shared with the group, with your progress and the group's.",
+        "tags": [
+          "Groups"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "required": true,
+            "name": "groupId",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Group ID"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "title": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "description": "Title ID"
+                              },
+                              "tmdbId": {
+                                "type": "number",
+                                "description": "TMDB ID"
+                              },
+                              "title": {
+                                "type": "string",
+                                "description": "Display title"
+                              },
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "movie",
+                                  "tv"
+                                ],
+                                "description": "Title type"
+                              },
+                              "posterPath": {
+                                "description": "Poster image URL",
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "posterThumbHash": {
+                                "description": "Poster ThumbHash placeholder",
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "tmdbId",
+                              "title",
+                              "type",
+                              "posterPath",
+                              "posterThumbHash"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "sharedBy": {
+                            "description": "User who shared it",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "sharedAt": {
+                            "type": "string",
+                            "description": "ISO 8601 timestamp of sharing"
+                          },
+                          "followerIds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "Members who watch it along"
+                          },
+                          "myStatus": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "watchlist",
+                                  "in_progress",
+                                  "completed"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "Your stored status for the title"
+                          },
+                          "myWatched": {
+                            "type": "number",
+                            "description": "Episodes (1 for a watched movie) you have watched"
+                          },
+                          "groupWatched": {
+                            "type": "number",
+                            "description": "Most episodes watched by any member"
+                          },
+                          "total": {
+                            "type": "number",
+                            "description": "Episodes the title has (1 for a movie)"
+                          },
+                          "catchUpCount": {
+                            "type": "number",
+                            "description": "Episodes (or the movie) other members watched that you haven't"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "sharedBy",
+                          "sharedAt",
+                          "followerIds",
+                          "myStatus",
+                          "myWatched",
+                          "groupWatched",
+                          "total",
+                          "catchUpCount"
+                        ],
+                        "additionalProperties": false,
+                        "description": "A title shared with a group"
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Group not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/NotFound4"
+                    },
+                    {
+                      "$ref": "#/components/schemas/UndefinedError"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/groups/titles/{id}": {
+      "get": {
+        "operationId": "groups.titleState",
+        "summary": "Get a title's group state",
+        "description": "Fetch whether a title is shared with your group, who follows it, each member's progress, and the default participants for a new watch.",
+        "tags": [
+          "Groups"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "required": true,
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Internal UUIDv7 identifier"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "state": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "groupId": {
+                              "type": "string",
+                              "minLength": 1,
+                              "description": "Group ID"
+                            },
+                            "groupName": {
+                              "type": "string",
+                              "description": "Group name"
+                            },
+                            "shared": {
+                              "type": "boolean",
+                              "description": "Whether the title is shared with the group"
+                            },
+                            "sharedBy": {
+                              "description": "User who shared it",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "sharedAt": {
+                              "description": "ISO 8601 timestamp of sharing",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "defaultParticipantIds": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              },
+                              "description": "Who takes part in a watch you log on this title by default"
+                            },
+                            "members": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "description": "User ID"
+                                  },
+                                  "name": {
+                                    "type": "string",
+                                    "description": "Display name"
+                                  },
+                                  "image": {
+                                    "description": "Avatar URL",
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
+                                  "following": {
+                                    "type": "boolean",
+                                    "description": "Whether they watch this title along"
+                                  },
+                                  "watched": {
+                                    "type": "number",
+                                    "description": "Episodes (1 for a watched movie) they have watched"
+                                  },
+                                  "total": {
+                                    "type": "number",
+                                    "description": "Episodes the title has (1 for a movie)"
+                                  },
+                                  "catchUpCount": {
+                                    "type": "number",
+                                    "description": "Episodes (or the movie) other members watched that they haven't"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "name",
+                                  "image",
+                                  "following",
+                                  "watched",
+                                  "total",
+                                  "catchUpCount"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "groupId",
+                            "groupName",
+                            "shared",
+                            "sharedBy",
+                            "sharedAt",
+                            "defaultParticipantIds",
+                            "members"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Null if you are not in a group"
+                    }
+                  },
+                  "required": [
+                    "state"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A title as seen by your group"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Title not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/NotFound"
+                    },
+                    {
+                      "$ref": "#/components/schemas/UndefinedError"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/groups/{groupId}/titles/catch-up": {
+      "post": {
+        "operationId": "groups.catchUp",
+        "summary": "Catch a member up",
+        "description": "Add a member to the group's earlier watches of a title they haven't watched yet (the earliest watch per episode).",
+        "tags": [
+          "Groups"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "required": true,
+            "name": "groupId",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Group ID"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "titleId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Title ID"
+                  },
+                  "userId": {
+                    "description": "Member to catch up (defaults to you)",
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "titleId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "added": {
+                      "type": "number",
+                      "description": "Number of episodes (or movies) added to the member's history"
+                    }
+                  },
+                  "required": [
+                    "added"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Group, member or title not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/NotFound9"
+                    },
+                    {
+                      "$ref": "#/components/schemas/UndefinedError"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/groups/{groupId}/titles/review": {
+      "post": {
+        "operationId": "groups.reviewSharedTitles",
+        "summary": "Review shared titles",
+        "description": "After joining: per shared title, catch a member up, add it to their watchlist, or stop following it.",
+        "tags": [
+          "Groups"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "required": true,
+            "name": "groupId",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Group ID"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "userId": {
+                    "description": "Member to apply this for (defaults to you)",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "items": {
+                    "minItems": 1,
+                    "maxItems": 1000,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "titleId": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "choice": {
+                          "type": "string",
+                          "enum": [
+                            "caught_up",
+                            "watchlist",
+                            "not_interested"
+                          ],
+                          "description": "caught_up: add the group's earlier watches to the member's history; watchlist: follow without history; not_interested: stop following"
+                        }
+                      },
+                      "required": [
+                        "titleId",
+                        "choice"
+                      ]
+                    },
+                    "description": "A choice per shared title"
+                  }
+                },
+                "required": [
+                  "items"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "404": {
+            "description": "Group, member or title not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/NotFound9"
                     },
                     {
                       "$ref": "#/components/schemas/UndefinedError"
@@ -2899,6 +5096,16 @@
             "name": "onMyServices",
             "schema": {
               "description": "Only show titles available on the user's streaming services",
+              "type": "boolean"
+            },
+            "allowEmptyValue": true,
+            "allowReserved": true
+          },
+          {
+            "in": "query",
+            "name": "shared",
+            "schema": {
+              "description": "Only show titles shared with your group",
               "type": "boolean"
             },
             "allowEmptyValue": true,
@@ -3057,6 +5264,44 @@
                               "number",
                               "null"
                             ]
+                          },
+                          "sharedWith": {
+                            "anyOf": [
+                              {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string",
+                                      "description": "User ID"
+                                    },
+                                    "name": {
+                                      "type": "string",
+                                      "description": "Display name"
+                                    },
+                                    "image": {
+                                      "description": "Avatar URL",
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "name",
+                                    "image"
+                                  ],
+                                  "additionalProperties": false,
+                                  "description": "A user of this Sofa instance"
+                                }
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "Other group members who follow the title if it is shared with your group, else null"
                           }
                         },
                         "required": [
@@ -3070,7 +5315,8 @@
                           "firstAirDate",
                           "voteAverage",
                           "userStatus",
-                          "userRating"
+                          "userRating",
+                          "sharedWith"
                         ],
                         "additionalProperties": false,
                         "description": "A library item with user status and rating"
@@ -3308,13 +5554,52 @@
                           "watchedEpisodes": {
                             "type": "number",
                             "description": "Episodes the user has watched"
+                          },
+                          "sharedWith": {
+                            "anyOf": [
+                              {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string",
+                                      "description": "User ID"
+                                    },
+                                    "name": {
+                                      "type": "string",
+                                      "description": "Display name"
+                                    },
+                                    "image": {
+                                      "description": "Avatar URL",
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "name",
+                                    "image"
+                                  ],
+                                  "additionalProperties": false,
+                                  "description": "A user of this Sofa instance"
+                                }
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "Other group members who follow the title if it is shared with your group, else null"
                           }
                         },
                         "required": [
                           "title",
                           "nextEpisode",
                           "totalEpisodes",
-                          "watchedEpisodes"
+                          "watchedEpisodes",
+                          "sharedWith"
                         ],
                         "additionalProperties": false,
                         "description": "An in-progress show with watch progress"
@@ -4686,7 +6971,7 @@
                 "schema": {
                   "oneOf": [
                     {
-                      "$ref": "#/components/schemas/NotFound4"
+                      "$ref": "#/components/schemas/NotFound10"
                     },
                     {
                       "$ref": "#/components/schemas/UndefinedError"
@@ -5105,7 +7390,7 @@
                 "schema": {
                   "oneOf": [
                     {
-                      "$ref": "#/components/schemas/NotFound5"
+                      "$ref": "#/components/schemas/NotFound11"
                     },
                     {
                       "$ref": "#/components/schemas/UndefinedError"
@@ -5501,7 +7786,7 @@
                 "schema": {
                   "oneOf": [
                     {
-                      "$ref": "#/components/schemas/BadRequest"
+                      "$ref": "#/components/schemas/BadRequest2"
                     },
                     {
                       "$ref": "#/components/schemas/UndefinedError"
@@ -5518,7 +7803,7 @@
                 "schema": {
                   "oneOf": [
                     {
-                      "$ref": "#/components/schemas/NotFound6"
+                      "$ref": "#/components/schemas/NotFound12"
                     },
                     {
                       "$ref": "#/components/schemas/UndefinedError"
@@ -5569,7 +7854,7 @@
                 "schema": {
                   "oneOf": [
                     {
-                      "$ref": "#/components/schemas/BadRequest2"
+                      "$ref": "#/components/schemas/BadRequest3"
                     },
                     {
                       "$ref": "#/components/schemas/UndefinedError"
@@ -5779,7 +8064,7 @@
                 "schema": {
                   "oneOf": [
                     {
-                      "$ref": "#/components/schemas/NotFound7"
+                      "$ref": "#/components/schemas/NotFound13"
                     },
                     {
                       "$ref": "#/components/schemas/UndefinedError"
@@ -5796,7 +8081,7 @@
                 "schema": {
                   "oneOf": [
                     {
-                      "$ref": "#/components/schemas/Conflict"
+                      "$ref": "#/components/schemas/Conflict2"
                     },
                     {
                       "$ref": "#/components/schemas/UndefinedError"
@@ -6238,7 +8523,7 @@
                 "schema": {
                   "oneOf": [
                     {
-                      "$ref": "#/components/schemas/BadRequest3"
+                      "$ref": "#/components/schemas/BadRequest4"
                     },
                     {
                       "$ref": "#/components/schemas/UndefinedError"
@@ -6935,7 +9220,7 @@
                 "schema": {
                   "oneOf": [
                     {
-                      "$ref": "#/components/schemas/BadRequest4"
+                      "$ref": "#/components/schemas/BadRequest5"
                     },
                     {
                       "$ref": "#/components/schemas/UndefinedError"
@@ -6952,7 +9237,7 @@
                 "schema": {
                   "oneOf": [
                     {
-                      "$ref": "#/components/schemas/Conflict2"
+                      "$ref": "#/components/schemas/Conflict3"
                     },
                     {
                       "$ref": "#/components/schemas/UndefinedError"
@@ -7226,7 +9511,7 @@
                 "schema": {
                   "oneOf": [
                     {
-                      "$ref": "#/components/schemas/BadRequest5"
+                      "$ref": "#/components/schemas/BadRequest6"
                     },
                     {
                       "$ref": "#/components/schemas/UndefinedError"
