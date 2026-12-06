@@ -1823,6 +1823,10 @@ msgstr ""
 msgid "I watch {titleName} with the group"
 msgstr "I watch {titleName} with the group"
 
+#: apps/native/src/components/titles/group-share-row.tsx
+msgid "I watch this with the group"
+msgstr "I watch this with the group"
+
 #: apps/native/src/app/(tabs)/(settings)/index.tsx
 #: apps/web/src/components/settings/system-health-section.tsx
 msgid "Image cache"
@@ -3501,6 +3505,7 @@ msgstr "Share these {titles}"
 #~ msgid "Share with {0}"
 #~ msgstr "Share with {0}"
 
+#: apps/native/src/components/titles/group-share-row.tsx
 #: apps/web/src/components/titles/title-group-button.tsx
 msgid "Share with {groupName}"
 msgstr "Share with {groupName}"
@@ -4190,6 +4195,7 @@ msgstr ""
 msgid "Update checks enabled"
 msgstr ""
 
+#: apps/native/src/components/titles/group-share-row.tsx
 #: apps/web/src/components/library/share-library-button.tsx
 #: apps/web/src/components/settings/account-section.tsx
 #: apps/web/src/components/settings/group-section.tsx
@@ -4357,6 +4363,10 @@ msgstr "Watched together by {participantNames}"
 msgid "Watched together with"
 msgstr "Watched together with"
 
+#: apps/native/src/components/titles/group-share-row.tsx
+msgid "Watches include {followerNames}"
+msgstr "Watches include {followerNames}"
+
 #: apps/web/src/components/titles/title-group-button.tsx
 msgid "Watches logged on a shared title include everyone who follows it."
 msgstr "Watches logged on a shared title include everyone who follows it."
@@ -4364,6 +4374,10 @@ msgstr "Watches logged on a shared title include everyone who follows it."
 #: apps/web/src/components/titles/title-group-button.tsx
 #~ msgid "Watches logged on a shared title include everyone who follows it. Nobody's history is copied."
 #~ msgstr "Watches logged on a shared title include everyone who follows it. Nobody's history is copied."
+
+#: apps/native/src/components/titles/group-share-row.tsx
+msgid "Watches you log will include everyone who follows it"
+msgstr "Watches you log will include everyone who follows it"
 
 #: apps/native/src/app/(tabs)/(home)/upcoming.tsx
 #: apps/native/src/app/(tabs)/(library)/index.tsx

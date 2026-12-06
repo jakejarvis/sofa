@@ -32,6 +32,7 @@ import {
 import { ModalLayout } from "@/components/navigation/modal-layout";
 import { CastCard } from "@/components/titles/cast-card";
 import { ContinueWatchingBanner } from "@/components/titles/continue-watching-banner";
+import { GroupShareRow } from "@/components/titles/group-share-row";
 import { SeasonAccordion } from "@/components/titles/season-accordion";
 import { StatusActionButton } from "@/components/titles/status-action-button";
 import { ExpandableText } from "@/components/ui/expandable-text";
@@ -472,6 +473,7 @@ export default function TitleDetailScreen() {
               accentColor={titleAccent}
             />
           </View>
+          <GroupShareRow titleId={id} />
         </Animated.View>
 
         {/* Overview */}

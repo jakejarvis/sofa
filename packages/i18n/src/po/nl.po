@@ -1823,6 +1823,10 @@ msgstr "Startpagina"
 msgid "I watch {titleName} with the group"
 msgstr ""
 
+#: apps/native/src/components/titles/group-share-row.tsx
+msgid "I watch this with the group"
+msgstr ""
+
 #: apps/native/src/app/(tabs)/(settings)/index.tsx
 #: apps/web/src/components/settings/system-health-section.tsx
 msgid "Image cache"
@@ -3501,6 +3505,7 @@ msgstr ""
 #~ msgid "Share with {0}"
 #~ msgstr ""
 
+#: apps/native/src/components/titles/group-share-row.tsx
 #: apps/web/src/components/titles/title-group-button.tsx
 msgid "Share with {groupName}"
 msgstr ""
@@ -4190,6 +4195,7 @@ msgstr "Updatecontroles uitgeschakeld"
 msgid "Update checks enabled"
 msgstr "Updatecontroles ingeschakeld"
 
+#: apps/native/src/components/titles/group-share-row.tsx
 #: apps/web/src/components/library/share-library-button.tsx
 #: apps/web/src/components/settings/account-section.tsx
 #: apps/web/src/components/settings/group-section.tsx
@@ -4357,6 +4363,10 @@ msgstr ""
 msgid "Watched together with"
 msgstr ""
 
+#: apps/native/src/components/titles/group-share-row.tsx
+msgid "Watches include {followerNames}"
+msgstr ""
+
 #: apps/web/src/components/titles/title-group-button.tsx
 msgid "Watches logged on a shared title include everyone who follows it."
 msgstr ""
@@ -4364,6 +4374,10 @@ msgstr ""
 #: apps/web/src/components/titles/title-group-button.tsx
 #~ msgid "Watches logged on a shared title include everyone who follows it. Nobody's history is copied."
 #~ msgstr ""
+
+#: apps/native/src/components/titles/group-share-row.tsx
+msgid "Watches you log will include everyone who follows it"
+msgstr ""
 
 #: apps/native/src/app/(tabs)/(home)/upcoming.tsx
 #: apps/native/src/app/(tabs)/(library)/index.tsx
