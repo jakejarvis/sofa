@@ -1,0 +1,62 @@
+---
+title: Kodi
+description: Automatically log watches from Kodi with Sofa's add-on.
+---
+
+Sofa can automatically log movies and episodes when you finish watching them in [Kodi](https://kodi.tv), using Sofa's own Kodi add-on.
+
+## Requirements
+
+- Kodi 19 (Matrix) or later
+- **Unknown sources** allowed in Kodi (**Settings → System → Add-ons**), so you can install add-ons from a zip file
+
+## Setup
+
+1. Download `service.sofa-<version>.zip` from the [latest Sofa release](https://github.com/jakejarvis/sofa/releases/latest) and copy it somewhere Kodi can reach it
+2. In Kodi, go to **Settings → Add-ons → Install from zip file** and pick the downloaded zip
+3. In Sofa, go to **Settings → Integrations** and click **Connect** next to Kodi
+4. Copy the generated webhook URL
+5. In Kodi, go to **Add-ons → My add-ons → Services → Sofa → Configure**
+6. Paste the URL into **Webhook URL**
+
+The webhook URL looks like:
+
+```
+https://sofa.example.com/api/webhooks/{token}
+```
+
+<Callout title="Typing the URL on a TV">
+  Typing a long URL with a remote is tedious. Kodi's web interface (**Settings → Services →
+  Control**) or the official Kore / Kodi Remote apps let you paste it from a phone or computer
+  instead.
+</Callout>
+
+Kodi doesn't update add-ons installed from a zip file on its own. To update, install the zip from a newer release the same way. Your settings are kept.
+
+## How It Works
+
+The add-on runs in the background while Kodi is open. Once you've watched 90% of a movie or episode (you can change this in the add-on settings), it sends the watch to Sofa. Watching the credits or letting the next episode autoplay still counts. Stopping before the threshold doesn't log anything.
+
+Sofa resolves titles like this:
+
+- **Movies** — by the TMDB, IMDB, or TVDB IDs from Kodi's library.
+- **Library episodes** — by the show's TMDB, IMDB, or TVDB IDs, plus the season and episode numbers.
+- **Episodes outside the library** (for example from another add-on) — by the show's title, so make sure it matches the title on TMDB.
+
+Live TV, music, and other videos are ignored. So are specials (season 0), which Sofa doesn't track.
+
+### Offline
+
+If your Sofa server can't be reached, the add-on keeps the watch and tries again every few minutes, even after Kodi restarts. Each watch is logged with the time you actually finished it, not the time it reached Sofa.
+
+## Deduplication
+
+A watch of the same movie or episode within 5 minutes of an existing one is ignored.
+
+## Troubleshooting
+
+Check the event log in **Settings → Integrations → Kodi**:
+
+- **No events appearing** — open the add-on settings and make sure the webhook URL was copied in full. If it's missing or looks wrong, Kodi shows a notification when you finish something. Kodi's log (search for `service.sofa`) shows each watch the add-on sends.
+- **"Could not resolve TMDB ID"** — the movie has no TMDB, IMDB, or TVDB ID in Kodi's library. Scan it with a scraper that sets those IDs, such as Kodi's default TMDB scraper.
+- **"Could not resolve episode"** — the episode isn't in Kodi's library, and its show title didn't match a show on TMDB.

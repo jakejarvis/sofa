@@ -1,0 +1,53 @@
+# Kodi Media Center language file
+# Addon Name: Sofa
+# Addon id: service.sofa
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: en_GB\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgctxt "#32000"
+msgid "General"
+msgstr ""
+
+msgctxt "#32001"
+msgid "Webhook URL"
+msgstr ""
+
+msgctxt "#32002"
+msgid "Copy this from Sofa: Settings > Integrations > Kodi. It looks like https://sofa.example.com/api/webhooks/…"
+msgstr ""
+
+msgctxt "#32003"
+msgid "Mark as watched after"
+msgstr ""
+
+msgctxt "#32004"
+msgid "How much of a movie or episode you need to watch before it's logged to Sofa."
+msgstr ""
+
+msgctxt "#32005"
+msgid "Show notifications"
+msgstr ""
+
+msgctxt "#32006"
+msgid "Show a notification when a movie or episode is logged to Sofa."
+msgstr ""
+
+msgctxt "#32010"
+msgid "Logged to Sofa: %s"
+msgstr ""
+
+msgctxt "#32011"
+msgid "Set the webhook URL in the Sofa add-on settings to log what you watch."
+msgstr ""
+
+msgctxt "#32012"
+msgid "The Sofa webhook URL looks wrong. Copy it again from Sofa's settings."
+msgstr ""
+
+msgctxt "#32013"
+msgid "Sofa rejected the request. Check the webhook URL in the add-on settings."
+msgstr ""

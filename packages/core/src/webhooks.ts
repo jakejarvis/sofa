@@ -20,7 +20,7 @@ const TVDB_GUID_PREFIX = "tvdb://";
 // ─── Types ──────────────────────────────────────────────────────────
 
 export interface WebhookEvent {
-  provider: "plex" | "jellyfin" | "emby";
+  provider: "plex" | "jellyfin" | "emby" | "kodi";
   mediaType: "movie" | "episode";
   title: string;
   tmdbId?: number;
@@ -29,6 +29,8 @@ export interface WebhookEvent {
   seasonNumber?: number;
   episodeNumber?: number;
   showTitle?: string;
+  /** When the watch happened, if the sender queued it; defaults to when it's received. */
+  watchedAt?: Date;
 }
 
 /** @internal */
@@ -164,6 +166,48 @@ export function parseEmbyPayload(body: Record<string, unknown>): WebhookEvent | 
   };
 }
 
+/**
+ * Parses the JSON body sent by Sofa's own Kodi add-on (`apps/kodi`). The add-on only sends
+ * `scrobble` once playback passes its watched threshold, so there's no completion flag to check.
+ * For episodes, `ids` are the show's ids (the add-on looks them up from Kodi's library).
+ */
+export function parseKodiPayload(body: Record<string, unknown>): WebhookEvent | null {
+  if (body.event !== "scrobble") return null;
+
+  const mediaType = body.mediaType;
+  if (mediaType !== "movie" && mediaType !== "episode") return null;
+
+  const ids = (body.ids && typeof body.ids === "object" ? body.ids : {}) as Record<string, unknown>;
+  const idString = (value: unknown) =>
+    typeof value === "string" && value.trim().length > 0
+      ? value.trim()
+      : typeof value === "number"
+        ? String(value)
+        : undefined;
+
+  return {
+    provider: "kodi",
+    mediaType,
+    title: typeof body.title === "string" ? body.title : "",
+    tmdbId: toOptionalInt(ids.tmdb),
+    imdbId: idString(ids.imdb),
+    tvdbId: idString(ids.tvdb),
+    seasonNumber: toOptionalInt(body.seasonNumber),
+    episodeNumber: toOptionalInt(body.episodeNumber),
+    showTitle: typeof body.showTitle === "string" ? body.showTitle : undefined,
+    watchedAt: parseWatchedAt(body.watchedAt),
+  };
+}
+
+/** Accepts an ISO 8601 string; ignores anything unparseable and clamps future times to now. */
+function parseWatchedAt(value: unknown): Date | undefined {
+  if (typeof value !== "string") return undefined;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return undefined;
+  const now = new Date();
+  return date > now ? now : date;
+}
+
 // ─── Title Resolution ───────────────────────────────────────────────
 
 async function resolveEpisode(event: WebhookEvent): Promise<{
@@ -187,19 +231,29 @@ async function resolveEpisode(event: WebhookEvent): Promise<{
 
 // ─── Deduplication ──────────────────────────────────────────────────
 
-function isDuplicateMovieWatch(userId: string, titleId: string): boolean {
-  const fiveMinutesAgo = new Date(Date.now() - 5 * 60 * 1000);
-  const recent = getRecentMovieWatch(userId, titleId, fiveMinutesAgo);
-  return !!recent;
+const DEDUP_WINDOW_MS = 5 * 60 * 1000;
+
+/** A watch already logged within 5 minutes either side of `watchedAt`. */
+function isDuplicateMovieWatch(userId: string, titleId: string, watchedAt: Date): boolean {
+  const since = new Date(watchedAt.getTime() - DEDUP_WINDOW_MS);
+  const until = new Date(watchedAt.getTime() + DEDUP_WINDOW_MS);
+  return !!getRecentMovieWatch(userId, titleId, since, until);
 }
 
-function isDuplicateEpisodeWatch(userId: string, episodeId: string): boolean {
-  const fiveMinutesAgo = new Date(Date.now() - 5 * 60 * 1000);
-  const recent = getRecentEpisodeWatch(userId, episodeId, fiveMinutesAgo);
-  return !!recent;
+function isDuplicateEpisodeWatch(userId: string, episodeId: string, watchedAt: Date): boolean {
+  const since = new Date(watchedAt.getTime() - DEDUP_WINDOW_MS);
+  const until = new Date(watchedAt.getTime() + DEDUP_WINDOW_MS);
+  return !!getRecentEpisodeWatch(userId, episodeId, since, until);
 }
 
 // ─── Event Logging ──────────────────────────────────────────────────
+
+const EVENT_TYPES: Record<WebhookEvent["provider"], string> = {
+  plex: "media.scrobble",
+  jellyfin: "PlaybackStop",
+  emby: "playback.stop",
+  kodi: "scrobble",
+};
 
 function logEvent(
   connectionId: string,
@@ -210,12 +264,7 @@ function logEvent(
   insertIntegrationEventTransaction(
     {
       integrationId: connectionId,
-      eventType:
-        event?.provider === "plex"
-          ? "media.scrobble"
-          : event?.provider === "emby"
-            ? "playback.stop"
-            : "PlaybackStop",
+      eventType: EVENT_TYPES[event?.provider ?? "jellyfin"],
       mediaType: event?.mediaType ?? null,
       mediaTitle: event?.title ?? null,
       status,
@@ -231,10 +280,11 @@ function logEvent(
 export async function processWebhook(
   connectionId: string,
   userId: string,
-  provider: "plex" | "jellyfin" | "emby",
+  provider: "plex" | "jellyfin" | "emby" | "kodi",
   event: WebhookEvent,
 ): Promise<{ status: "success" | "ignored" | "error"; message: string }> {
   log.info(`Received ${provider} webhook: ${event.mediaType} "${event.title}"`);
+  const watchedAt = event.watchedAt ?? new Date();
   try {
     if (event.mediaType === "movie") {
       const hasExternalId = event.tmdbId || event.imdbId || event.tvdbId;
@@ -258,13 +308,13 @@ export async function processWebhook(
         return { status: "error", message: "Failed to import movie" };
       }
 
-      if (isDuplicateMovieWatch(userId, title.id)) {
+      if (isDuplicateMovieWatch(userId, title.id, watchedAt)) {
         log.debug(`Duplicate movie watch ignored: "${event.title}"`);
         logEvent(connectionId, event, "ignored", "Duplicate watch within 5 minutes");
         return { status: "ignored", message: "Duplicate watch" };
       }
 
-      logMovieWatch(userId, title.id, provider);
+      logMovieWatch(userId, title.id, provider, watchedAt);
       log.info(`Logged movie watch: "${event.title}" (TMDB ${tmdbId})`);
       logEvent(connectionId, event, "success");
       return { status: "success", message: `Logged watch for ${event.title}` };
@@ -332,13 +382,13 @@ export async function processWebhook(
         };
       }
 
-      if (isDuplicateEpisodeWatch(userId, episode.id)) {
+      if (isDuplicateEpisodeWatch(userId, episode.id, watchedAt)) {
         log.debug(`Duplicate episode watch ignored: "${event.title}"`);
         logEvent(connectionId, event, "ignored", "Duplicate watch within 5 minutes");
         return { status: "ignored", message: "Duplicate watch" };
       }
 
-      logEpisodeWatch(userId, episode.id, provider);
+      logEpisodeWatch(userId, episode.id, provider, watchedAt);
       log.info(
         `Logged episode watch: "${event.title}" S${resolved.seasonNumber}E${resolved.episodeNumber}`,
       );

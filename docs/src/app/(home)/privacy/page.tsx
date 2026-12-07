@@ -42,7 +42,7 @@ export default function PrivacyPolicyPage() {
         </li>
         <li>Individual movie and episode watch timestamps</li>
         <li>Personal ratings</li>
-        <li>Source of each watch event (manual entry, or imported from Plex, Jellyfin, or Emby)</li>
+        <li>Source of each watch event (manual entry, or imported from Plex, Jellyfin, Emby, or Kodi)</li>
       </ul>
 
       <h3>Media Metadata</h3>
@@ -115,7 +115,7 @@ export default function PrivacyPolicyPage() {
 
       <h3>Media Server Integrations</h3>
       <p>
-        If you connect Plex, Jellyfin, or Emby, those services send webhook events <em>to</em> your
+        If you connect Plex, Jellyfin, Emby, or Kodi, those services send webhook events <em>to</em> your
         Sofa server when you finish watching something. This data is processed and stored locally.
         Sofa does not send data back to your media servers.
       </p>

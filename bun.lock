@@ -26,6 +26,10 @@
         "vitest": "catalog:",
       },
     },
+    "apps/kodi": {
+      "name": "@sofa/kodi",
+      "version": "0.2.0",
+    },
     "apps/native": {
       "name": "@sofa/native",
       "version": "0.3.0",
@@ -1293,6 +1297,8 @@
     "@sofa/db": ["@sofa/db@workspace:packages/db"],
 
     "@sofa/i18n": ["@sofa/i18n@workspace:packages/i18n"],
+
+    "@sofa/kodi": ["@sofa/kodi@workspace:apps/kodi"],
 
     "@sofa/logger": ["@sofa/logger@workspace:packages/logger"],
 

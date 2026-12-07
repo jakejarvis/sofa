@@ -38,7 +38,7 @@ export function setTitleStatus(
   userId: string,
   titleId: string,
   status: "watchlist" | "in_progress" | "completed",
-  _source: "manual" | "import" | "plex" | "jellyfin" | "emby" = "manual",
+  _source: "manual" | "import" | "plex" | "jellyfin" | "emby" | "kodi" = "manual",
   addedAt?: Date,
 ) {
   upsertTitleStatus(userId, titleId, status, addedAt);
@@ -51,7 +51,7 @@ export function removeTitleStatus(userId: string, titleId: string) {
 export function logMovieWatch(
   userId: string,
   titleId: string,
-  source: "manual" | "import" | "plex" | "jellyfin" | "emby" = "manual",
+  source: "manual" | "import" | "plex" | "jellyfin" | "emby" | "kodi" = "manual",
   watchedAt?: Date,
 ) {
   const now = watchedAt ?? new Date();
@@ -70,7 +70,7 @@ export function logMovieWatch(
 export function logEpisodeWatch(
   userId: string,
   episodeId: string,
-  source: "manual" | "import" | "plex" | "jellyfin" | "emby" = "manual",
+  source: "manual" | "import" | "plex" | "jellyfin" | "emby" | "kodi" = "manual",
   watchedAt?: Date,
 ) {
   const now = watchedAt ?? new Date();
@@ -91,7 +91,7 @@ export function logEpisodeWatch(
 export function logEpisodeWatchBatch(
   userId: string,
   episodeIds: string[],
-  source: "manual" | "import" | "plex" | "jellyfin" | "emby" = "manual",
+  source: "manual" | "import" | "plex" | "jellyfin" | "emby" | "kodi" = "manual",
   watchedAt?: Date,
 ) {
   if (episodeIds.length === 0) return;
@@ -112,7 +112,7 @@ export function logEpisodeWatchBatch(
 export function markAllEpisodesWatched(
   userId: string,
   titleId: string,
-  source: "manual" | "import" | "plex" | "jellyfin" | "emby" = "manual",
+  source: "manual" | "import" | "plex" | "jellyfin" | "emby" | "kodi" = "manual",
 ) {
   const title = getTitleById(titleId);
   if (!title || title.type !== "tv") return;
@@ -335,7 +335,7 @@ export function watchSeason(userId: string, seasonId: string): void {
 
 // ─── Watch history timeline ─────────────────────────────────────────
 
-type WatchSource = "manual" | "import" | "plex" | "jellyfin" | "emby";
+type WatchSource = "manual" | "import" | "plex" | "jellyfin" | "emby" | "kodi";
 
 interface WatchHistoryCursorKey {
   /** watchedAt in epoch ms */

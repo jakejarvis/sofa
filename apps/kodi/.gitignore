@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+
+# Kodi requires resources/lib; keep it (and the build script) even under global "lib"/"scripts" ignores
+!scripts/
+!service.sofa/resources/lib/

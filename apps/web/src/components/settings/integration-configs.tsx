@@ -4,7 +4,7 @@ import { IconExternalLink, IconInfoCircle } from "@tabler/icons-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { listStatus, webhookStatus } from "@sofa/i18n/integration-status";
 
-import { EmbyIcon, JellyfinIcon, PlexIcon, RadarrIcon, SonarrIcon } from "./icons";
+import { EmbyIcon, JellyfinIcon, KodiIcon, PlexIcon, RadarrIcon, SonarrIcon } from "./icons";
 import type { IntegrationConfig } from "./integration-card";
 
 function origin() {
@@ -190,6 +190,58 @@ export const INTEGRATION_CONFIGS: IntegrationConfig[] = [
       </>
     ),
     docsUrl: "https://emby.media/support/articles/Webhooks.html",
+  },
+
+  {
+    provider: "kodi",
+    label: "Kodi",
+    icon: KodiIcon,
+    buildUrl: (token) => `${origin()}/api/webhooks/${token}`,
+    urlLabel: "Webhook URL",
+    connectedStatus: webhookStatus,
+    setupSteps: (
+      <>
+        <li>
+          <Trans>
+            Download the{" "}
+            <a
+              href="https://github.com/jakejarvis/sofa/releases/latest"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-foreground inline-flex items-center gap-0.5 font-medium underline-offset-2 hover:underline"
+            >
+              Sofa add-on zip
+              <IconExternalLink
+                aria-hidden={true}
+                className="inline-block size-3 translate-y-[-1px]"
+              />
+            </a>{" "}
+            from the latest release
+          </Trans>
+        </li>
+        <li>
+          <Trans>
+            In Kodi, go to{" "}
+            <span className="text-foreground font-medium">
+              Settings &gt; Add-ons &gt; Install from zip file
+            </span>{" "}
+            and pick the downloaded file
+          </Trans>
+        </li>
+        <li>
+          <Trans>
+            Open the add-on's settings and paste the URL above as the{" "}
+            <span className="text-foreground font-medium">Webhook URL</span>
+          </Trans>
+        </li>
+        <li>
+          <Trans>
+            Sofa will automatically log movies and episodes when you finish watching them
+          </Trans>
+        </li>
+      </>
+    ),
+    docsUrl: "https://sofa.watch/docs/integrations/kodi",
   },
 
   // ─── List integrations ──────────────────────────────────────────

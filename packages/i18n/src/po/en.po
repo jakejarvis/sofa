@@ -1102,6 +1102,14 @@ msgstr ""
 msgid "Download backup"
 msgstr ""
 
+#: apps/web/src/components/settings/integration-configs.tsx
+msgid "Download the <0>Sofa add-on zip<1/></0> from the latest release"
+msgstr "Download the <0>Sofa add-on zip<1/></0> from the latest release"
+
+#: apps/native/src/components/settings/integration-configs.ts
+msgid "Download the Sofa add-on zip from the latest release on GitHub"
+msgstr "Download the Sofa add-on zip from the latest release on GitHub"
+
 #: apps/web/src/components/settings/account-section.tsx
 msgid "Download your library, watch history, and ratings as JSON"
 msgstr "Download your library, watch history, and ratings as JSON"
@@ -1730,6 +1738,14 @@ msgstr "Imported {importedCount} items from Sofa export"
 msgid "Importing from {source}"
 msgstr ""
 
+#: apps/web/src/components/settings/integration-configs.tsx
+msgid "In Kodi, go to <0>Settings > Add-ons > Install from zip file</0> and pick the downloaded file"
+msgstr "In Kodi, go to <0>Settings > Add-ons > Install from zip file</0> and pick the downloaded file"
+
+#: apps/native/src/components/settings/integration-configs.ts
+msgid "In Kodi, go to Settings > Add-ons > Install from zip file and pick the downloaded file"
+msgstr "In Kodi, go to Settings > Add-ons > Install from zip file and pick the downloaded file"
+
 #: apps/native/src/app/(tabs)/(home)/index.tsx
 #~ msgid "In library"
 #~ msgstr ""
@@ -1815,6 +1831,12 @@ msgstr "Keyboard shortcuts"
 #: apps/web/src/components/command-palette.tsx
 msgid "Keyboard Shortcuts"
 msgstr ""
+
+#: apps/native/src/components/history/history-row.tsx
+#: apps/web/src/components/history/history-row.tsx
+#: apps/web/src/routes/_app/history.tsx
+msgid "Kodi"
+msgstr "Kodi"
 
 #: apps/web/src/components/explore/discover-section.tsx
 msgid "Korean"
@@ -2399,6 +2421,14 @@ msgstr ""
 #: apps/native/src/components/settings/integration-configs.ts
 msgid "Open Sonarr, go to Settings > Import Lists"
 msgstr ""
+
+#: apps/web/src/components/settings/integration-configs.tsx
+msgid "Open the add-on's settings and paste the URL above as the <0>Webhook URL</0>"
+msgstr "Open the add-on's settings and paste the URL above as the <0>Webhook URL</0>"
+
+#: apps/native/src/components/settings/integration-configs.ts
+msgid "Open the add-on's settings and paste the URL above as the Webhook URL"
+msgstr "Open the add-on's settings and paste the URL above as the Webhook URL"
 
 #: apps/native/src/app/(tabs)/(library)/index.tsx
 msgid "Opens options"

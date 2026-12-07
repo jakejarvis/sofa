@@ -17,12 +17,12 @@ import { formatDate } from "@sofa/i18n/format";
 const historySearchSchema = z.object({
   type: z.enum(["all", "movie", "tv"]).optional().catch(undefined),
   source: z
-    .enum(["all", "manual", "import", "plex", "jellyfin", "emby"])
+    .enum(["all", "manual", "import", "plex", "jellyfin", "emby", "kodi"])
     .optional()
     .catch(undefined),
 });
 
-type SourceFilter = "manual" | "import" | "plex" | "jellyfin" | "emby";
+type SourceFilter = "manual" | "import" | "plex" | "jellyfin" | "emby" | "kodi";
 
 export const Route = createFileRoute("/_app/history")({
   validateSearch: zodValidator(historySearchSchema),
@@ -149,6 +149,7 @@ function HistoryPage() {
         <ToggleGroupItem value="plex">{t`Plex`}</ToggleGroupItem>
         <ToggleGroupItem value="jellyfin">{t`Jellyfin`}</ToggleGroupItem>
         <ToggleGroupItem value="emby">{t`Emby`}</ToggleGroupItem>
+        <ToggleGroupItem value="kodi">{t`Kodi`}</ToggleGroupItem>
       </ToggleGroup>
     </div>
   );
