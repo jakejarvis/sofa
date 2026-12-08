@@ -248,6 +248,9 @@ const GroupName = z.string().trim().min(1).max(100).describe("Group name");
 
 export const GroupMemberSchema = PersonSummarySchema.extend({
   joinedAt: z.string().describe("ISO 8601 timestamp of when they joined"),
+  autoShare: z
+    .boolean()
+    .describe("Whether titles this member adds to their library are shared with the group"),
 }).meta({ description: "A member of a group" });
 
 export const GroupOutput = z
@@ -266,6 +269,12 @@ export const MyGroupOutput = z
 export const CreateGroupInput = z.object({ name: GroupName });
 export const RenameGroupInput = z.object({ groupId: GroupId, name: GroupName });
 export const GroupIdInput = z.object({ groupId: GroupId });
+export const SetAutoShareInput = z.object({
+  groupId: GroupId,
+  enabled: z
+    .boolean()
+    .describe("Share every title you add to your library with the group automatically"),
+});
 export const GroupMemberInput = z.object({
   groupId: GroupId,
   userId: z.string().min(1).describe("Member's user ID"),

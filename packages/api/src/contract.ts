@@ -20,6 +20,7 @@ import {
   RenameGroupInput,
   ReviewSharedTitlesInput,
   RevokeGroupInviteInput,
+  SetAutoShareInput,
   SetFollowingInput,
   ShareLibraryInput,
   ShareLibraryOutput,
@@ -134,6 +135,22 @@ const GROUPS_CONTRACT = {
       }),
     )
     .input(RenameGroupInput)
+    .output(z.void())
+    .errors({
+      NOT_FOUND: { message: "Group not found", data: appErrorData(AppErrorCode.GROUP_NOT_FOUND) },
+    }),
+  setAutoShare: oc
+    .meta(
+      openapi({
+        method: "PUT",
+        path: "/groups/{groupId}/auto-share",
+        tags: ["Groups"],
+        summary: "Auto-share new titles",
+        description:
+          "Turn on or off sharing every title you add to your library with the group. Only applies to titles you add yourself, not to imports, media server watches or titles another member adds for you. Titles already in your library are not affected.",
+      }),
+    )
+    .input(SetAutoShareInput)
     .output(z.void())
     .errors({
       NOT_FOUND: { message: "Group not found", data: appErrorData(AppErrorCode.GROUP_NOT_FOUND) },

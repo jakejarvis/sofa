@@ -53,6 +53,7 @@ export function getGroupMembers(groupId: string) {
       name: user.name,
       image: user.image,
       joinedAt: groupMembers.joinedAt,
+      autoShare: groupMembers.autoShare,
     })
     .from(groupMembers)
     .innerJoin(user, eq(user.id, groupMembers.userId))
@@ -108,6 +109,27 @@ export function deleteGroupMember(groupId: string, userId: string): boolean {
     .returning({ userId: groupMembers.userId })
     .get();
   return !!row;
+}
+
+/** Turn auto-sharing of a member's newly added titles on or off. Returns false if not a member. */
+export function setMemberAutoShare(groupId: string, userId: string, autoShare: boolean): boolean {
+  const row = db
+    .update(groupMembers)
+    .set({ autoShare })
+    .where(and(eq(groupMembers.groupId, groupId), eq(groupMembers.userId, userId)))
+    .returning({ userId: groupMembers.userId })
+    .get();
+  return !!row;
+}
+
+/** Groups in which `userId` shares the titles they add automatically. */
+export function getAutoShareGroupIds(userId: string): string[] {
+  return db
+    .select({ groupId: groupMembers.groupId })
+    .from(groupMembers)
+    .where(and(eq(groupMembers.userId, userId), eq(groupMembers.autoShare, true)))
+    .all()
+    .map((r) => r.groupId);
 }
 
 // ─── Invites ────────────────────────────────────────────────────────

@@ -27,6 +27,7 @@ import {
   insertSharedTitles,
   isGroupMember,
   revokeGroupInvite,
+  setMemberAutoShare,
   setTitleFollower,
   updateGroupName,
 } from "@sofa/db/queries/groups";
@@ -84,7 +85,14 @@ export interface GroupDetails {
   id: string;
   name: string;
   createdAt: Date;
-  members: { id: string; name: string; image: string | null; joinedAt: Date }[];
+  members: {
+    id: string;
+    name: string;
+    image: string | null;
+    joinedAt: Date;
+    /** Whether titles this member adds to their library are shared automatically. */
+    autoShare: boolean;
+  }[];
 }
 
 function groupDetails(group: { id: string; name: string; createdAt: Date }): GroupDetails {
@@ -97,6 +105,7 @@ function groupDetails(group: { id: string; name: string; createdAt: Date }): Gro
       name: m.name,
       image: m.image ?? null,
       joinedAt: m.joinedAt,
+      autoShare: m.autoShare,
     })),
   };
 }
@@ -134,6 +143,11 @@ export function leaveGroup(userId: string, groupId: string): void {
 export function removeGroupMember(userId: string, groupId: string, memberId: string): void {
   requireMember(groupId, userId);
   if (!deleteGroupMember(groupId, memberId)) memberNotFound();
+}
+
+/** Share the titles you add to your library with the group automatically (or stop). */
+export function setAutoShare(userId: string, groupId: string, enabled: boolean): void {
+  if (!setMemberAutoShare(groupId, userId, enabled)) groupNotFound();
 }
 
 // ─── Invites ────────────────────────────────────────────────────────

@@ -54,6 +54,27 @@ async function setUpCouple() {
 }
 
 describe("groups procedures", () => {
+  test("auto-share only changes the caller's own setting", async () => {
+    const groupId = await setUpCouple();
+    as("jan");
+    // A userId in the input is not part of the contract and is ignored.
+    await call(
+      router.groups.setAutoShare,
+      { groupId, enabled: true, userId: "sigrun" } as { groupId: string; enabled: boolean },
+      ctx,
+    );
+    const { group } = await call(router.groups.mine, undefined, ctx);
+    expect(group?.members.map((m) => [m.id, m.autoShare])).toEqual([
+      ["jan", true],
+      ["sigrun", false],
+    ]);
+
+    as("outsider");
+    await expect(
+      call(router.groups.setAutoShare, { groupId, enabled: true }, ctx),
+    ).rejects.toMatchObject({ data: { code: "GROUP_NOT_FOUND" } });
+  });
+
   test("create, invite, preview and join", async () => {
     as("jan");
     expect(await call(router.groups.mine, undefined, ctx)).toEqual({ group: null });

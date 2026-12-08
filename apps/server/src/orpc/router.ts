@@ -30,6 +30,7 @@ export const implementedRouter = {
     mine: groups.mine,
     create: groups.create,
     rename: groups.rename,
+    setAutoShare: groups.setAutoShare,
     leave: groups.leave,
     removeMember: groups.removeMember,
     invites: groups.invites,

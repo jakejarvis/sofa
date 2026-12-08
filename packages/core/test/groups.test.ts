@@ -40,6 +40,7 @@ import {
   resolveWatchParticipants,
   reviewSharedTitles,
   revokeInvite,
+  setAutoShare,
   setFollowing,
   shareLibraryTitles,
   shareTitle,
@@ -52,6 +53,9 @@ import {
   logEpisodeWatch,
   logEpisodeWatchBatch,
   logMovieWatch,
+  quickAddTitle,
+  removeTitleStatus,
+  setTitleStatus,
   unwatchEpisode,
   unwatchMovie,
 } from "../src/tracking";
@@ -291,6 +295,63 @@ describe("sharing and participants", () => {
     const [entry] = listWatchHistory("sigrun", { limit: 10 }).items;
     expect(entry.actorUserId).toBe("jan");
     expect(entry.participants.map((p) => p.id).sort()).toEqual(["jan", "sigrun"]);
+  });
+});
+
+describe("auto-sharing new titles", () => {
+  function sharedTitleIds(groupId: string) {
+    return listSharedTitles("jan", groupId).map((t) => t.title.id);
+  }
+
+  test("is off by default and only changes the caller's own setting", () => {
+    const groupId = coupleGroup();
+    expect(getMyGroup("jan")?.members.map((m) => m.autoShare)).toEqual([false, false]);
+
+    setAutoShare("jan", groupId, true);
+    const members = getMyGroup("sigrun")?.members ?? [];
+    expect(members.find((m) => m.id === "jan")?.autoShare).toBe(true);
+    expect(members.find((m) => m.id === "sigrun")?.autoShare).toBe(false);
+  });
+
+  test("outsiders can't change it", () => {
+    const groupId = coupleGroup();
+    expect(appErrorCode(() => setAutoShare("outsider", groupId, true))).toBe("GROUP_NOT_FOUND");
+  });
+
+  test("titles the user adds are shared and followed by every member", () => {
+    const groupId = coupleGroup();
+    setAutoShare("jan", groupId, true);
+
+    quickAddTitle("jan", SHOW);
+    expect(sharedTitleIds(groupId)).toEqual([SHOW]);
+    expect(getDefaultParticipantIds("jan", SHOW)).toEqual(["jan", "sigrun"]);
+
+    // Adding by watching counts too.
+    logMovieWatch("jan", "m1");
+    expect(sharedTitleIds(groupId).toSorted()).toEqual([SHOW, "m1"].toSorted());
+  });
+
+  test("titles already in the library, imports and other members' changes are not shared", () => {
+    const groupId = coupleGroup();
+    insertStatus("jan", SHOW, "watchlist");
+    setAutoShare("jan", groupId, true);
+
+    setTitleStatus("jan", SHOW, "in_progress");
+    setTitleStatus("jan", "m1", "completed", "import");
+    expect(sharedTitleIds(groupId)).toEqual([]);
+
+    // Sigrun puts a title on Jan's list: Jan didn't add it.
+    removeTitleStatus("jan", "m1");
+    setTitleStatus("jan", "m1", "watchlist", "manual", undefined, "sigrun");
+    expect(sharedTitleIds(groupId)).toEqual([]);
+  });
+
+  test("nothing is shared once it's turned off", () => {
+    const groupId = coupleGroup();
+    setAutoShare("jan", groupId, true);
+    setAutoShare("jan", groupId, false);
+    quickAddTitle("jan", SHOW);
+    expect(sharedTitleIds(groupId)).toEqual([]);
   });
 });
 

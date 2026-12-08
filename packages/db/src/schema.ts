@@ -373,6 +373,8 @@ export const groupMembers = sqliteTable(
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
     joinedAt: int("joinedAt", { mode: "timestamp" }).notNull(),
+    /** Share every title the member adds to their library with the group. */
+    autoShare: int("autoShare", { mode: "boolean" }).notNull().default(false),
   },
   (table) => [
     uniqueIndex("groupMembers_groupId_userId").on(table.groupId, table.userId),

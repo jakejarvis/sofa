@@ -1,5 +1,5 @@
 import { getTitlesByIds } from "@sofa/db/queries/discovery";
-import { getUsersByIds } from "@sofa/db/queries/groups";
+import { getAutoShareGroupIds, getUsersByIds, insertSharedTitle } from "@sofa/db/queries/groups";
 import { getTitleById } from "@sofa/db/queries/title";
 import {
   batchInsertEpisodeWatchesTransaction,
@@ -52,16 +52,29 @@ function participantsOf(userId: string, options?: LogWatchOptions): string[] {
   return [...new Set([userId, ...(options?.participantIds ?? [])])];
 }
 
-/** Set `userId`'s status. `actorUserId` is who made the change, if not the user. */
+/**
+ * Set `userId`'s status. `actorUserId` is who made the change, if not the user.
+ *
+ * When the user adds a title to their library themself (not through an
+ * import, a media server or another group member), it is shared with every
+ * group in which they turned on auto-sharing.
+ */
 export function setTitleStatus(
   userId: string,
   titleId: string,
   status: "watchlist" | "in_progress" | "completed",
-  _source: WatchSource = "manual",
+  source: WatchSource = "manual",
   addedAt?: Date,
   actorUserId: string = userId,
 ) {
+  const isNew = !getTitleStatus(userId, titleId);
   upsertTitleStatus(userId, titleId, status, addedAt, actorUserId);
+  if (isNew && source === "manual" && actorUserId === userId) {
+    const now = new Date();
+    for (const groupId of getAutoShareGroupIds(userId)) {
+      insertSharedTitle(groupId, titleId, userId, now);
+    }
+  }
 }
 
 export function removeTitleStatus(userId: string, titleId: string) {

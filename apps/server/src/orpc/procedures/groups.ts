@@ -14,6 +14,7 @@ import {
   renameGroup,
   reviewSharedTitles as applyReview,
   revokeInvite as revokeGroupInvite,
+  setAutoShare as setGroupAutoShare,
   setFollowing as setTitleFollowing,
   shareLibraryTitles,
   shareTitle,
@@ -59,6 +60,10 @@ export const create = os.groups.create
 
 export const rename = os.groups.rename.use(authed).handler(({ input, context }) => {
   renameGroup(context.user.id, input.groupId, input.name);
+});
+
+export const setAutoShare = os.groups.setAutoShare.use(authed).handler(({ input, context }) => {
+  setGroupAutoShare(context.user.id, input.groupId, input.enabled);
 });
 
 export const leave = os.groups.leave.use(authed).handler(({ input, context }) => {
