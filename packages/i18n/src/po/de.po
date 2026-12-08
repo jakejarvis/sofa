@@ -549,6 +549,10 @@ msgstr "Automatische Update-Prüfung"
 msgid "Automatically back up your database on a schedule"
 msgstr "Datenbank automatisch nach Zeitplan sichern"
 
+#: apps/web/src/components/settings/group-section.tsx
+msgid "Automatically share new shows with the group"
+msgstr ""
+
 #: apps/web/src/components/settings/system-health-section.tsx
 msgid "Availability"
 msgstr "Verfügbarkeit"
@@ -1611,6 +1615,7 @@ msgid "Failed to update scheduled backup setting"
 msgstr "Einstellung für geplante Backups konnte nicht aktualisiert werden"
 
 #: apps/native/src/app/(tabs)/(settings)/index.tsx
+#: apps/web/src/components/settings/group-section.tsx
 #: apps/web/src/components/settings/streaming-services-section.tsx
 #: apps/web/src/components/settings/update-check-section.tsx
 #: apps/web/src/routes/_app/onboarding.tsx
@@ -3538,6 +3543,10 @@ msgstr "Weniger anzeigen"
 #: apps/native/src/components/ui/expandable-text.tsx
 msgid "Show more"
 msgstr "Mehr anzeigen"
+
+#: apps/web/src/components/settings/group-section.tsx
+msgid "Shows you add to your library from now on are shared with everyone in the group."
+msgstr ""
 
 #: apps/web/src/components/ui/sidebar.tsx
 msgid "Sidebar"

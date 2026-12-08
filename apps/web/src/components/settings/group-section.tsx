@@ -28,6 +28,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { getErrorMessage } from "@/lib/error-messages";
 import { orpc } from "@/lib/orpc/client";
 import type { GroupOutputType } from "@sofa/api/schemas";
@@ -245,6 +246,11 @@ function GroupDetails({ group, currentUserId }: { group: GroupOutputType; curren
         })}
       </ul>
 
+      <AutoShare
+        groupId={group.id}
+        enabled={group.members.find((m) => m.id === currentUserId)?.autoShare ?? false}
+      />
+
       <Invites groupId={group.id} />
 
       <div className="border-border/50 flex justify-end border-t pt-4">
@@ -309,6 +315,40 @@ function GroupDetails({ group, currentUserId }: { group: GroupOutputType; curren
         </AlertDialogContent>
       </AlertDialog>
     </>
+  );
+}
+
+function AutoShare({ groupId, enabled }: { groupId: string; enabled: boolean }) {
+  const { t } = useLingui();
+  const invalidate = useInvalidateGroups();
+  const { mutate, isPending, variables } = useMutation(
+    orpc.groups.setAutoShare.mutationOptions({
+      onSuccess: () => invalidate(),
+      onError: (err) => toast.error(getErrorMessage(err, t`Failed to update setting`)),
+    }),
+  );
+  // Show the new state while the change is saved.
+  const checked = isPending && variables ? variables.enabled : enabled;
+
+  return (
+    <div className="border-border/50 flex items-center justify-between gap-4 border-t pt-4">
+      <div>
+        <Label htmlFor="group-auto-share" className="text-sm font-medium">
+          <Trans>Automatically share new shows with the group</Trans>
+        </Label>
+        <div className="text-muted-foreground text-xs">
+          <Trans>
+            Shows you add to your library from now on are shared with everyone in the group.
+          </Trans>
+        </div>
+      </div>
+      <Switch
+        id="group-auto-share"
+        checked={checked}
+        disabled={isPending}
+        onCheckedChange={(value) => mutate({ groupId, enabled: value })}
+      />
+    </div>
   );
 }
 
