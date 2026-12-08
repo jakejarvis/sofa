@@ -199,9 +199,12 @@ export function parseKodiPayload(body: Record<string, unknown>): WebhookEvent | 
   };
 }
 
-/** Accepts an ISO 8601 string; ignores anything unparseable and clamps future times to now. */
+// An ISO 8601 date-time with a timezone, such as 2026-01-02T03:04:05Z or 2026-01-02T03:04:05.123+01:00
+const ISO_DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/;
+
+/** Accepts an ISO 8601 date-time; ignores anything else and clamps future times to now. */
 function parseWatchedAt(value: unknown): Date | undefined {
-  if (typeof value !== "string") return undefined;
+  if (typeof value !== "string" || !ISO_DATE_TIME.test(value)) return undefined;
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return undefined;
   const now = new Date();

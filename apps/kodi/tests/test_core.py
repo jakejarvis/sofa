@@ -1,5 +1,6 @@
 import json
 import os
+import socket
 import sys
 import tempfile
 import threading
@@ -45,6 +46,8 @@ class WebhookUrlTest(unittest.TestCase):
         self.assertFalse(is_valid_webhook_url("https://sofa.example.com/api/webhooks/"))
         self.assertFalse(is_valid_webhook_url("sofa.example.com/api/webhooks/" + TOKEN))
         self.assertFalse(is_valid_webhook_url("https://sofa.example.com/api/lists/" + TOKEN))
+        self.assertFalse(is_valid_webhook_url("https://sofa.example.com/api/webhooks/" + TOKEN[:-1]))
+        self.assertFalse(is_valid_webhook_url("https://sofa.example.com/api/webhooks/" + TOKEN + "a"))
 
 
 class PickIdsTest(unittest.TestCase):
@@ -115,6 +118,7 @@ class PlaybackTrackerTest(unittest.TestCase):
             {"mediaType": "", "title": "Live TV"},
             {"mediaType": "musicvideo", "title": "Song"},
             dict(EPISODE, seasonNumber=-1),
+            dict(EPISODE, seasonNumber=0),
             dict(EPISODE, episodeNumber=0),
         ):
             tracker.start(item, 1000)
@@ -204,7 +208,11 @@ class SendPayloadTest(unittest.TestCase):
             self.assertEqual(send_payload(url, {}, "Sofa-Kodi/test"), expected, status)
 
     def test_unreachable_server_retries(self):
-        url = "http://127.0.0.1:1/api/webhooks/" + TOKEN
+        # A port that was just free: nothing listens on it once the socket is closed
+        with socket.socket() as sock:
+            sock.bind(("127.0.0.1", 0))
+            port = sock.getsockname()[1]
+        url = "http://127.0.0.1:{}/api/webhooks/{}".format(port, TOKEN)
         self.assertEqual(send_payload(url, {}, "Sofa-Kodi/test", timeout=2), SEND_RETRY)
 
 

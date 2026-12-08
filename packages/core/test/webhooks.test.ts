@@ -538,6 +538,16 @@ describe("parseKodiPayload", () => {
       watchedAt: "yesterday-ish",
     });
     expect(invalid?.watchedAt).toBeUndefined();
+
+    for (const watchedAt of ["0", "2026-01-02", "Jan 2, 2026", "2026-01-02T03:04:05"]) {
+      const loose = parseKodiPayload({
+        event: "scrobble",
+        mediaType: "movie",
+        title: "Inception",
+        watchedAt,
+      });
+      expect(loose?.watchedAt).toBeUndefined();
+    }
   });
 });
 

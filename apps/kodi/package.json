@@ -4,6 +4,6 @@
   "private": true,
   "scripts": {
     "build": "python3 scripts/build.py",
-    "test": "python3 -W error::ResourceWarning -m unittest discover -s tests"
+    "test": "sh -c 'python3 -W error::ResourceWarning -m unittest discover -s tests' --"
   }
 }

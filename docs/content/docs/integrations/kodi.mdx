@@ -47,7 +47,7 @@ Live TV, music, and other videos are ignored. So are specials (season 0), which 
 
 ### Offline
 
-If your Sofa server can't be reached, the add-on keeps the watch and tries again every few minutes, even after Kodi restarts. Each watch is logged with the time you actually finished it, not the time it reached Sofa.
+If your Sofa server can't be reached, the add-on keeps the watch and tries again every few minutes, even after Kodi restarts. Each watch is logged with the time playback crossed the watched threshold, not the time it reached Sofa.
 
 ## Deduplication
 
@@ -55,8 +55,8 @@ A watch of the same movie or episode within 5 minutes of an existing one is igno
 
 ## Troubleshooting
 
-Check the event log in **Settings → Integrations → Kodi**:
+Check Kodi's log (search for `service.sofa`), which shows each watch the add-on sends and any error from Sofa:
 
-- **No events appearing** — open the add-on settings and make sure the webhook URL was copied in full. If it's missing or looks wrong, Kodi shows a notification when you finish something. Kodi's log (search for `service.sofa`) shows each watch the add-on sends.
+- **Nothing being sent** — open the add-on settings and make sure the webhook URL was copied in full. If it's missing or looks wrong, Kodi shows a notification when you finish something.
 - **"Could not resolve TMDB ID"** — the movie has no TMDB, IMDB, or TVDB ID in Kodi's library. Scan it with a scraper that sets those IDs, such as Kodi's default TMDB scraper.
 - **"Could not resolve episode"** — the episode isn't in Kodi's library, and its show title didn't match a show on TMDB.

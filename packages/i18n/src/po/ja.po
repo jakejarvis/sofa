@@ -1739,8 +1739,12 @@ msgid "Importing from {source}"
 msgstr "{source}からインポート中"
 
 #: apps/web/src/components/settings/integration-configs.tsx
-msgid "In Kodi, go to <0>Settings > Add-ons > Install from zip file</0> and pick the downloaded file"
+msgid "In Kodi, allow <0>Unknown sources</0> under <1>Settings > System > Add-ons</1>, then go to <2>Settings > Add-ons > Install from zip file</2> and pick the downloaded file"
 msgstr ""
+
+#: apps/web/src/components/settings/integration-configs.tsx
+#~ msgid "In Kodi, go to <0>Settings > Add-ons > Install from zip file</0> and pick the downloaded file"
+#~ msgstr ""
 
 #: apps/native/src/components/settings/integration-configs.ts
 msgid "In Kodi, go to Settings > Add-ons > Install from zip file and pick the downloaded file"

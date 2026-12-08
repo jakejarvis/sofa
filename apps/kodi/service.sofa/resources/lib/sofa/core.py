@@ -3,6 +3,7 @@
 Targets Python 3.8 (the oldest interpreter Kodi 19 ships), so no 3.9+ syntax or stdlib APIs.
 """
 
+import http.client
 import json
 import os
 import re
@@ -22,7 +23,7 @@ ID_KEYS = {
 }
 
 # The webhook URL Sofa shows in Settings > Integrations: <origin>/api/webhooks/<64 hex chars>
-WEBHOOK_URL = re.compile(r"^https?://[^/\s]+(/[^\s]*)?/api/webhooks/[0-9a-fA-F]{16,}/?$")
+WEBHOOK_URL = re.compile(r"^https?://[^/\s]+(/[^\s]*)?/api/webhooks/[0-9a-fA-F]{64}/?$")
 
 # Don't let a broken setup grow the retry queue without bound.
 MAX_QUEUE_SIZE = 500
@@ -78,8 +79,8 @@ def is_trackable(item):
     if item["mediaType"] == "episode":
         season = item.get("seasonNumber")
         episode = item.get("episodeNumber")
-        # Kodi reports -1 when a number is unknown
-        if season is None or episode is None or season < 0 or episode < 1:
+        # Kodi reports -1 when a number is unknown. Sofa doesn't track specials (season 0).
+        if season is None or episode is None or season < 1 or episode < 1:
             return False
     return True
 
@@ -149,8 +150,8 @@ def send_payload(url, payload, user_agent, timeout=10):
         if err.code in (408, 429) or err.code >= 500:
             return SEND_RETRY
         return SEND_DROP
-    except (urllib.error.URLError, OSError, ValueError):
-        # Offline, DNS failure, timeout, TLS error: keep it for later
+    except (urllib.error.URLError, http.client.HTTPException, OSError, ValueError):
+        # Offline, DNS failure, timeout, TLS error, truncated response: keep it for later
         return SEND_RETRY
 
 

@@ -221,7 +221,10 @@ export const INTEGRATION_CONFIGS: IntegrationConfig[] = [
         </li>
         <li>
           <Trans>
-            In Kodi, go to{" "}
+            In Kodi, allow <span className="text-foreground font-medium">Unknown sources</span>{" "}
+            under{" "}
+            <span className="text-foreground font-medium">Settings &gt; System &gt; Add-ons</span>,
+            then go to{" "}
             <span className="text-foreground font-medium">
               Settings &gt; Add-ons &gt; Install from zip file
             </span>{" "}
