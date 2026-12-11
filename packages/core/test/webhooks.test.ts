@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
-import { episodes } from "@sofa/db/schema";
+import { episodes, userMovieWatches } from "@sofa/db/schema";
 import {
   clearAllTables,
   insertIntegration,
@@ -13,6 +13,7 @@ import {
 import {
   parseEmbyPayload,
   parseJellyfinPayload,
+  parseKodiPayload,
   parsePlexPayload,
   processWebhook,
   toOptionalInt,
@@ -454,6 +455,102 @@ describe("parseEmbyPayload", () => {
   });
 });
 
+// ─── parseKodiPayload ───────────────────────────────────────────────
+
+describe("parseKodiPayload", () => {
+  test("parses a movie scrobble", () => {
+    const result = parseKodiPayload({
+      event: "scrobble",
+      mediaType: "movie",
+      title: "Inception",
+      ids: { tmdb: "27205", imdb: "tt1375666" },
+    });
+    expect(result).toEqual({
+      provider: "kodi",
+      mediaType: "movie",
+      title: "Inception",
+      tmdbId: 27205,
+      imdbId: "tt1375666",
+      tvdbId: undefined,
+      seasonNumber: undefined,
+      episodeNumber: undefined,
+      showTitle: undefined,
+      watchedAt: undefined,
+    });
+  });
+
+  test("parses an episode scrobble with show ids", () => {
+    const result = parseKodiPayload({
+      event: "scrobble",
+      mediaType: "episode",
+      title: "Pilot",
+      showTitle: "Breaking Bad",
+      seasonNumber: 1,
+      episodeNumber: 1,
+      ids: { tmdb: 1396, tvdb: 81189 },
+    });
+    expect(result?.mediaType).toBe("episode");
+    expect(result?.tmdbId).toBe(1396);
+    expect(result?.tvdbId).toBe("81189");
+    expect(result?.showTitle).toBe("Breaking Bad");
+    expect(result?.seasonNumber).toBe(1);
+    expect(result?.episodeNumber).toBe(1);
+  });
+
+  test("ignores other events and media types", () => {
+    expect(parseKodiPayload({ event: "ping" })).toBeNull();
+    expect(parseKodiPayload({ event: "scrobble", mediaType: "musicvideo" })).toBeNull();
+  });
+
+  test("tolerates missing or malformed ids", () => {
+    const result = parseKodiPayload({
+      event: "scrobble",
+      mediaType: "movie",
+      title: "Home Video",
+      ids: "nope",
+    });
+    expect(result?.tmdbId).toBeUndefined();
+    expect(result?.imdbId).toBeUndefined();
+    expect(result?.tvdbId).toBeUndefined();
+  });
+
+  test("parses watchedAt and clamps future times to now", () => {
+    const past = parseKodiPayload({
+      event: "scrobble",
+      mediaType: "movie",
+      title: "Inception",
+      watchedAt: "2026-01-02T03:04:05Z",
+    });
+    expect(past?.watchedAt?.toISOString()).toBe("2026-01-02T03:04:05.000Z");
+
+    const future = parseKodiPayload({
+      event: "scrobble",
+      mediaType: "movie",
+      title: "Inception",
+      watchedAt: "2999-01-01T00:00:00Z",
+    });
+    expect(future?.watchedAt?.getTime()).toBeLessThanOrEqual(Date.now());
+
+    const invalid = parseKodiPayload({
+      event: "scrobble",
+      mediaType: "movie",
+      title: "Inception",
+      watchedAt: "yesterday-ish",
+    });
+    expect(invalid?.watchedAt).toBeUndefined();
+
+    for (const watchedAt of ["0", "2026-01-02", "Jan 2, 2026", "2026-01-02T03:04:05"]) {
+      const loose = parseKodiPayload({
+        event: "scrobble",
+        mediaType: "movie",
+        title: "Inception",
+        watchedAt,
+      });
+      expect(loose?.watchedAt).toBeUndefined();
+    }
+  });
+});
+
 // ─── processWebhook ─────────────────────────────────────────────────
 
 describe("processWebhook", () => {
@@ -532,6 +629,68 @@ describe("processWebhook", () => {
     const result = await processWebhook(connectionId, userId, "plex", event);
     expect(result.status).toBe("ignored");
     expect(result.message).toContain("Duplicate");
+  });
+
+  test("logs a queued watch at its original time", async () => {
+    const { insertTitle } = await import("@sofa/test/db");
+    insertTitle({ id: "title-1", tmdbId: 27205, type: "movie", title: "Inception" });
+    mockResolveMovieTmdbId.mockResolvedValue(27205);
+    mockGetOrFetchTitleByTmdbId.mockResolvedValue({ id: "title-1" });
+    const watchedAt = new Date("2026-01-02T03:04:05Z");
+
+    const event: WebhookEvent = {
+      provider: "kodi",
+      mediaType: "movie",
+      title: "Inception",
+      tmdbId: 27205,
+      watchedAt,
+    };
+
+    const result = await processWebhook(connectionId, userId, "kodi", event);
+    expect(result.status).toBe("success");
+    const rows = testDb.select().from(userMovieWatches).all();
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.watchedAt.toISOString()).toBe(watchedAt.toISOString());
+    expect(rows[0]?.source).toBe("kodi");
+  });
+
+  test("deduplicates a resent queued watch around its original time", async () => {
+    const { insertTitle } = await import("@sofa/test/db");
+    insertTitle({ id: "title-1", tmdbId: 27205, type: "movie", title: "Inception" });
+    mockResolveMovieTmdbId.mockResolvedValue(27205);
+    mockGetOrFetchTitleByTmdbId.mockResolvedValue({ id: "title-1" });
+    const watchedAt = new Date("2026-01-02T03:04:05Z");
+    insertMovieWatch(userId, "title-1", new Date(watchedAt.getTime() + 60 * 1000));
+
+    const event: WebhookEvent = {
+      provider: "kodi",
+      mediaType: "movie",
+      title: "Inception",
+      tmdbId: 27205,
+      watchedAt,
+    };
+
+    const result = await processWebhook(connectionId, userId, "kodi", event);
+    expect(result.status).toBe("ignored");
+  });
+
+  test("does not treat a later rewatch as a duplicate of a queued watch", async () => {
+    const { insertTitle } = await import("@sofa/test/db");
+    insertTitle({ id: "title-1", tmdbId: 27205, type: "movie", title: "Inception" });
+    mockResolveMovieTmdbId.mockResolvedValue(27205);
+    mockGetOrFetchTitleByTmdbId.mockResolvedValue({ id: "title-1" });
+    insertMovieWatch(userId, "title-1");
+
+    const event: WebhookEvent = {
+      provider: "kodi",
+      mediaType: "movie",
+      title: "Inception",
+      tmdbId: 27205,
+      watchedAt: new Date(Date.now() - 24 * 60 * 60 * 1000),
+    };
+
+    const result = await processWebhook(connectionId, userId, "kodi", event);
+    expect(result.status).toBe("success");
   });
 
   test("logs an episode watch on successful resolution", async () => {

@@ -39,7 +39,7 @@ export function insertMovieWatch(
   userId: string,
   titleId: string,
   watchedAt: Date,
-  source: "manual" | "import" | "plex" | "jellyfin" | "emby",
+  source: "manual" | "import" | "plex" | "jellyfin" | "emby" | "kodi",
 ): void {
   db.insert(userMovieWatches).values({ userId, titleId, watchedAt, source }).run();
 }
@@ -48,7 +48,7 @@ export function insertEpisodeWatch(
   userId: string,
   episodeId: string,
   watchedAt: Date,
-  source: "manual" | "import" | "plex" | "jellyfin" | "emby",
+  source: "manual" | "import" | "plex" | "jellyfin" | "emby" | "kodi",
 ): void {
   db.insert(userEpisodeWatches).values({ userId, episodeId, watchedAt, source }).run();
 }
@@ -85,7 +85,7 @@ export function getEpisodeTitleIds(episodeIds: string[]): Map<string, string> {
 export function batchInsertEpisodeWatchesTransaction(
   userId: string,
   episodeIds: string[],
-  source: "manual" | "import" | "plex" | "jellyfin" | "emby",
+  source: "manual" | "import" | "plex" | "jellyfin" | "emby" | "kodi",
   watchedAt?: Date,
 ): { titleId: string | null } {
   if (episodeIds.length === 0) return { titleId: null };
@@ -183,7 +183,7 @@ export function batchInsertMissingEpisodeWatches(
   userId: string,
   episodeIds: string[],
   existingWatches: Set<string>,
-  source: "manual" | "import" | "plex" | "jellyfin" | "emby",
+  source: "manual" | "import" | "plex" | "jellyfin" | "emby" | "kodi",
   watchedAt: Date,
 ): void {
   db.transaction((tx) => {
@@ -382,7 +382,7 @@ export function deleteAllEpisodeWatchesForTitle(userId: string, titleId: string)
 
 // ─── Watch history ──────────────────────────────────────────────────
 
-type WatchSource = "manual" | "import" | "plex" | "jellyfin" | "emby";
+type WatchSource = "manual" | "import" | "plex" | "jellyfin" | "emby" | "kodi";
 
 export interface WatchHistoryQueryOptions {
   limit: number;

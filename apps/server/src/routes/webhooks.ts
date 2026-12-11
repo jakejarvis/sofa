@@ -5,6 +5,7 @@ import type { WebhookEvent } from "@sofa/core/webhooks";
 import {
   parseEmbyPayload,
   parseJellyfinPayload,
+  parseKodiPayload,
   parsePlexPayload,
   processWebhook,
 } from "@sofa/core/webhooks";
@@ -30,7 +31,7 @@ app.post("/:token", async (c) => {
     return c.json({ ok: true });
   }
 
-  const provider = connection.provider as "plex" | "jellyfin" | "emby";
+  const provider = connection.provider as "plex" | "jellyfin" | "emby" | "kodi";
 
   try {
     let event: WebhookEvent | null;
@@ -40,6 +41,9 @@ app.post("/:token", async (c) => {
     } else if (provider === "emby") {
       const body = await c.req.json();
       event = parseEmbyPayload(body);
+    } else if (provider === "kodi") {
+      const body = await c.req.json();
+      event = parseKodiPayload(body);
     } else {
       const body = await c.req.json();
       event = parseJellyfinPayload(body);

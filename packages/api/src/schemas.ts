@@ -7,7 +7,7 @@ export const IdParam = z.object({
 });
 export const ProviderParam = z.object({
   provider: z
-    .enum(["plex", "jellyfin", "emby", "sonarr", "radarr"])
+    .enum(["plex", "jellyfin", "emby", "kodi", "sonarr", "radarr"])
     .describe("Media server provider type"),
 });
 export const FilenameParam = z.object({
@@ -136,7 +136,7 @@ export const WatchHistoryInput = z
 
 // ─── Watch history list ────────────────────────────────────────
 
-const watchSource = z.enum(["manual", "import", "plex", "jellyfin", "emby"]);
+const watchSource = z.enum(["manual", "import", "plex", "jellyfin", "emby", "kodi"]);
 
 export const WatchHistoryListInput = z
   .object({
@@ -211,7 +211,7 @@ export const WatchHistoryListOutput = z
 export const CreateIntegrationInput = z
   .object({
     provider: z
-      .enum(["plex", "jellyfin", "emby", "sonarr", "radarr"])
+      .enum(["plex", "jellyfin", "emby", "kodi", "sonarr", "radarr"])
       .describe("Media server provider to integrate"),
     enabled: z
       .boolean()

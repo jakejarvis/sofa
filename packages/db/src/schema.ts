@@ -204,7 +204,7 @@ export const userMovieWatches = sqliteTable(
       .references(() => titles.id, { onDelete: "cascade" }),
     watchedAt: int("watchedAt", { mode: "timestamp" }).notNull(),
     source: text("source", {
-      enum: ["manual", "import", "plex", "jellyfin", "emby"],
+      enum: ["manual", "import", "plex", "jellyfin", "emby", "kodi"],
     })
       .notNull()
       .default("manual"),
@@ -228,7 +228,7 @@ export const userEpisodeWatches = sqliteTable(
       .references(() => episodes.id, { onDelete: "cascade" }),
     watchedAt: int("watchedAt", { mode: "timestamp" }).notNull(),
     source: text("source", {
-      enum: ["manual", "import", "plex", "jellyfin", "emby"],
+      enum: ["manual", "import", "plex", "jellyfin", "emby", "kodi"],
     })
       .notNull()
       .default("manual"),

@@ -1,4 +1,4 @@
 {
   "title": "Integrations",
-  "pages": ["plex", "jellyfin", "emby", "sonarr", "radarr", "import"]
+  "pages": ["plex", "jellyfin", "emby", "kodi", "sonarr", "radarr", "import"]
 }

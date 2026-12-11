@@ -42,7 +42,9 @@ export default function PrivacyPolicyPage() {
         </li>
         <li>Individual movie and episode watch timestamps</li>
         <li>Personal ratings</li>
-        <li>Source of each watch event (manual entry, or imported from Plex, Jellyfin, or Emby)</li>
+        <li>
+          Source of each watch event (manual entry, or imported from Plex, Jellyfin, Emby, or Kodi)
+        </li>
       </ul>
 
       <h3>Media Metadata</h3>
@@ -116,8 +118,11 @@ export default function PrivacyPolicyPage() {
       <h3>Media Server Integrations</h3>
       <p>
         If you connect Plex, Jellyfin, or Emby, those services send webhook events <em>to</em> your
-        Sofa server when you finish watching something. This data is processed and stored locally.
-        Sofa does not send data back to your media servers.
+        Sofa server when you finish watching something. If you use Kodi, Sofa&rsquo;s Kodi add-on,
+        running inside Kodi, sends those events instead. This data is processed and stored locally.
+        If your Sofa server can&rsquo;t be reached, the Kodi add-on keeps up to 500 unsent watches
+        in a file on the Kodi device, dropping the oldest beyond that, and removes each once it is
+        sent. Sofa does not send data back to your media servers.
       </p>
 
       <h3>Sonarr & Radarr</h3>

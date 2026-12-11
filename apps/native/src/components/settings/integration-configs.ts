@@ -5,6 +5,7 @@ import type { SvgProps } from "react-native-svg";
 import {
   EmbyIcon,
   JellyfinIcon,
+  KodiIcon,
   PlexIcon,
   RadarrIcon,
   SonarrIcon,
@@ -13,7 +14,7 @@ import { getServerUrl } from "@/lib/server";
 import { listStatus, webhookStatus } from "@sofa/i18n/integration-status";
 
 export interface IntegrationConfig {
-  provider: "plex" | "jellyfin" | "emby" | "sonarr" | "radarr";
+  provider: "plex" | "jellyfin" | "emby" | "kodi" | "sonarr" | "radarr";
   label: string;
   icon: React.ComponentType<SvgProps>;
   type: "webhook" | "list";
@@ -72,6 +73,23 @@ export function getIntegrationConfigs(i18n: I18n): IntegrationConfig[] {
         i18n._(msg`Open Emby, go to Settings > Webhooks`),
         i18n._(msg`Add a new webhook and paste the URL above`),
         i18n._(msg`Enable the "Playback" event category`),
+        i18n._(msg`Sofa will automatically log movies and episodes when you finish watching them`),
+      ],
+    },
+    {
+      provider: "kodi",
+      label: "Kodi",
+      icon: KodiIcon,
+      type: "webhook",
+      buildUrl: (token) => `${getServerUrl()}/api/webhooks/${token}`,
+      urlLabel: i18n._(msg`Webhook URL`),
+      connectedStatus: (lastEventAt) => webhookStatus(lastEventAt, i18n),
+      setupSteps: [
+        i18n._(msg`Download the Sofa add-on zip from the latest release on GitHub`),
+        i18n._(
+          msg`In Kodi, go to Settings > Add-ons > Install from zip file and pick the downloaded file`,
+        ),
+        i18n._(msg`Open the add-on's settings and paste the URL above as the Webhook URL`),
         i18n._(msg`Sofa will automatically log movies and episodes when you finish watching them`),
       ],
     },
