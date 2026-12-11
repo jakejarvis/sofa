@@ -52,15 +52,27 @@ export interface WatchEventInput {
   participantIds: string[];
 }
 
+/**
+ * The distinct participants of a new event. An event without participants
+ * would never be cleaned up: the trigger that deletes events only runs when a
+ * participant is deleted.
+ */
+function uniqueParticipants(participantIds: string[]): Set<string> {
+  const ids = new Set(participantIds);
+  if (ids.size === 0) throw new Error("A watch event needs at least one participant");
+  return ids;
+}
+
 /** Record one viewing of a movie and its participants. Returns the event id. */
 export function insertMovieWatchEventTx(tx: Tx, titleId: string, input: WatchEventInput): string {
   const { watchedAt, source, actorUserId } = input;
+  const participantIds = uniqueParticipants(input.participantIds);
   const event = tx
     .insert(movieWatchEvents)
     .values({ titleId, watchedAt, source, actorUserId })
     .returning({ id: movieWatchEvents.id })
     .get();
-  for (const userId of new Set(input.participantIds)) {
+  for (const userId of participantIds) {
     tx.insert(movieWatchParticipants)
       .values({ eventId: event.id, userId, titleId, watchedAt })
       .run();
@@ -75,12 +87,13 @@ export function insertEpisodeWatchEventTx(
   input: WatchEventInput,
 ): string {
   const { watchedAt, source, actorUserId } = input;
+  const participantIds = uniqueParticipants(input.participantIds);
   const event = tx
     .insert(episodeWatchEvents)
     .values({ episodeId, watchedAt, source, actorUserId })
     .returning({ id: episodeWatchEvents.id })
     .get();
-  for (const userId of new Set(input.participantIds)) {
+  for (const userId of participantIds) {
     tx.insert(episodeWatchParticipants)
       .values({ eventId: event.id, userId, episodeId, watchedAt })
       .run();

@@ -51,11 +51,13 @@ CREATE INDEX `episodeWatchEvents_watchedAt` ON `episodeWatchEvents` (`watchedAt`
 CREATE UNIQUE INDEX `episodeWatchParticipants_eventId_userId` ON `episodeWatchParticipants` (`eventId`,`userId`);--> statement-breakpoint
 CREATE INDEX `episodeWatchParticipants_userId_watchedAt` ON `episodeWatchParticipants` (`userId`,`watchedAt`);--> statement-breakpoint
 CREATE INDEX `episodeWatchParticipants_userId_episodeId` ON `episodeWatchParticipants` (`userId`,`episodeId`);--> statement-breakpoint
+CREATE INDEX `episodeWatchParticipants_episodeId` ON `episodeWatchParticipants` (`episodeId`);--> statement-breakpoint
 CREATE INDEX `movieWatchEvents_titleId` ON `movieWatchEvents` (`titleId`);--> statement-breakpoint
 CREATE INDEX `movieWatchEvents_watchedAt` ON `movieWatchEvents` (`watchedAt`);--> statement-breakpoint
 CREATE UNIQUE INDEX `movieWatchParticipants_eventId_userId` ON `movieWatchParticipants` (`eventId`,`userId`);--> statement-breakpoint
 CREATE INDEX `movieWatchParticipants_userId_watchedAt` ON `movieWatchParticipants` (`userId`,`watchedAt`);--> statement-breakpoint
 CREATE INDEX `movieWatchParticipants_userId_titleId` ON `movieWatchParticipants` (`userId`,`titleId`);--> statement-breakpoint
+CREATE INDEX `movieWatchParticipants_titleId` ON `movieWatchParticipants` (`titleId`);--> statement-breakpoint
 -- Move every existing episode watch into an event with a single participant.
 -- Both keep the old row id, so watch ids seen by clients stay valid.
 INSERT INTO `episodeWatchEvents` (`id`, `episodeId`, `watchedAt`, `source`, `actorUserId`)

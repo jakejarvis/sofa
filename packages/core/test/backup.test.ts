@@ -4,6 +4,7 @@ import {
   findMissingBackupTables,
   isFromNewerVersion,
   REQUIRED_BACKUP_TABLES,
+  type SchemaObject,
 } from "@sofa/db/backup-tables";
 import { testClient } from "@sofa/test/db";
 
@@ -95,40 +96,51 @@ describe("isValidBackupFilename", () => {
   });
 });
 
-function currentTableNames(): string[] {
-  return (
-    testClient.prepare("SELECT name FROM sqlite_master WHERE type IN ('table', 'view')").all() as {
-      name: string;
-    }[]
-  ).map((r) => r.name);
+function currentObjects(): SchemaObject[] {
+  return testClient
+    .prepare("SELECT name, type FROM sqlite_master WHERE type IN ('table', 'view')")
+    .all() as SchemaObject[];
 }
+
+const asTables = (names: string[]): SchemaObject[] =>
+  names.map((name) => ({ name, type: "table" }));
 
 describe("findMissingBackupTables", () => {
   test("accepts a fully migrated database (current schema)", () => {
-    expect(findMissingBackupTables(currentTableNames())).toEqual([]);
+    expect(findMissingBackupTables(currentObjects())).toEqual([]);
   });
 
   test("accepts a database from before v0.1.3 (no platformTmdbIds)", () => {
-    const names = currentTableNames().filter((n) => n !== "platformTmdbIds");
-    expect(findMissingBackupTables(names)).toEqual([]);
+    const objects = currentObjects().filter((o) => o.name !== "platformTmdbIds");
+    expect(findMissingBackupTables(objects)).toEqual([]);
   });
 
   test("accepts a database from v0.1.0 (no platform tables)", () => {
     const newer = new Set(["platformTmdbIds", "platforms", "titleAvailability", "userPlatforms"]);
-    const names = currentTableNames().filter((n) => !newer.has(n));
-    expect(findMissingBackupTables(names)).toEqual([]);
+    const objects = currentObjects().filter((o) => !newer.has(o.name));
+    expect(findMissingBackupTables(objects)).toEqual([]);
+  });
+
+  test("accepts the watch tables as tables, from before they became views", () => {
+    expect(findMissingBackupTables(asTables([...REQUIRED_BACKUP_TABLES]))).toEqual([]);
   });
 
   test("rejects a non-Sofa SQLite file", () => {
-    const missing = findMissingBackupTables(["foo"]);
+    const missing = findMissingBackupTables(asTables(["foo"]));
     expect(missing).toContain("user");
     expect(missing).toContain("titles");
     expect(missing).toContain("__drizzle_migrations");
   });
 
+  test("rejects a view standing in for any other required table", () => {
+    const objects = currentObjects();
+    for (const o of objects) if (o.name === "user" || o.name === "titles") o.type = "view";
+    expect(findMissingBackupTables(objects)).toEqual(["titles", "user"]);
+  });
+
   test("every required backup table exists in the current schema", () => {
-    const current = currentTableNames();
-    expect(REQUIRED_BACKUP_TABLES.filter((t) => !current.includes(t))).toEqual([]);
+    const current = new Set(currentObjects().map((o) => o.name));
+    expect(REQUIRED_BACKUP_TABLES.filter((t) => !current.has(t))).toEqual([]);
   });
 });
 

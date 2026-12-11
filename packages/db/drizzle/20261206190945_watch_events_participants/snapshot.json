@@ -3040,6 +3040,20 @@
     {
       "columns": [
         {
+          "value": "episodeId",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "name": "episodeWatchParticipants_episodeId",
+      "entityType": "indexes",
+      "table": "episodeWatchParticipants"
+    },
+    {
+      "columns": [
+        {
           "value": "seasonId",
           "isExpression": false
         },
@@ -3244,6 +3258,20 @@
       "where": null,
       "origin": "manual",
       "name": "movieWatchParticipants_userId_titleId",
+      "entityType": "indexes",
+      "table": "movieWatchParticipants"
+    },
+    {
+      "columns": [
+        {
+          "value": "titleId",
+          "isExpression": false
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "origin": "manual",
+      "name": "movieWatchParticipants_titleId",
       "entityType": "indexes",
       "table": "movieWatchParticipants"
     },

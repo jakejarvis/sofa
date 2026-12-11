@@ -243,6 +243,8 @@ export const movieWatchParticipants = sqliteTable(
     uniqueIndex("movieWatchParticipants_eventId_userId").on(table.eventId, table.userId),
     index("movieWatchParticipants_userId_watchedAt").on(table.userId, table.watchedAt),
     index("movieWatchParticipants_userId_titleId").on(table.userId, table.titleId),
+    // For the cascade when a title is deleted.
+    index("movieWatchParticipants_titleId").on(table.titleId),
   ],
 );
 
@@ -304,6 +306,8 @@ export const episodeWatchParticipants = sqliteTable(
     uniqueIndex("episodeWatchParticipants_eventId_userId").on(table.eventId, table.userId),
     index("episodeWatchParticipants_userId_watchedAt").on(table.userId, table.watchedAt),
     index("episodeWatchParticipants_userId_episodeId").on(table.userId, table.episodeId),
+    // For the cascade when an episode is deleted.
+    index("episodeWatchParticipants_episodeId").on(table.episodeId),
   ],
 );
 
