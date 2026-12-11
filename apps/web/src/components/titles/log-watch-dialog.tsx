@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { ParticipantPicker } from "@/components/groups/participant-picker";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -15,9 +16,12 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useSession } from "@/lib/auth/client";
 import { getErrorMessage } from "@/lib/error-messages";
 import { orpc } from "@/lib/orpc/client";
 import { invalidateTrackingQueries } from "@/lib/orpc/invalidate";
+
+import { useTitleGroupState } from "./title-group-button";
 
 function todayLocal() {
   const now = new Date();
@@ -49,6 +53,10 @@ export function LogWatchDialog({ titleId }: { titleId: string }) {
   const [open, setOpen] = useState(false);
   const [date, setDate] = useState(todayLocal);
   const [time, setTime] = useState("");
+  const groupState = useTitleGroupState();
+  const { data: session } = useSession();
+  const others = (groupState?.members ?? []).filter((m) => m.id !== session?.user.id);
+  const [participantIds, setParticipantIds] = useState<string[]>([]);
 
   const { mutate, isPending } = useMutation(
     orpc.tracking.logWatch.mutationOptions({
@@ -67,6 +75,9 @@ export function LogWatchDialog({ titleId }: { titleId: string }) {
     if (next) {
       setDate(todayLocal());
       setTime("");
+      setParticipantIds(
+        (groupState?.defaultParticipantIds ?? []).filter((id) => id !== session?.user.id),
+      );
     }
     setOpen(next);
   }
@@ -79,7 +90,13 @@ export function LogWatchDialog({ titleId }: { titleId: string }) {
       toast.error(t`That time is in the future`);
       return;
     }
-    mutate({ kind: "movie", id: titleId, watchedAt: watchedAt.toISOString() });
+    mutate({
+      kind: "movie",
+      id: titleId,
+      watchedAt: watchedAt.toISOString(),
+      // Without a group, leave participants to the server (just you).
+      ...(groupState ? { participantIds } : {}),
+    });
   }
 
   return (
@@ -122,6 +139,11 @@ export function LogWatchDialog({ titleId }: { titleId: string }) {
                   onChange={(e) => setTime(e.target.value)}
                 />
               </div>
+              <ParticipantPicker
+                members={others}
+                selectedIds={participantIds}
+                onChange={setParticipantIds}
+              />
             </div>
             <DialogFooter>
               <Button type="submit" disabled={isPending || !date}>

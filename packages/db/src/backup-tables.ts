@@ -8,6 +8,10 @@
  * is a migrated Sofa database and is what lets those migrations run.
  *
  * Never add a newly created table to this list.
+ *
+ * `userEpisodeWatches` and `userMovieWatches` are tables in older backups and
+ * views (over the watch event and participant tables) in newer ones, so either
+ * is accepted for them. Every other name must be a table.
  */
 export const REQUIRED_BACKUP_TABLES: readonly string[] = [
   "__drizzle_migrations",
@@ -35,9 +39,23 @@ export const REQUIRED_BACKUP_TABLES: readonly string[] = [
   "verification",
 ];
 
-/** Return the required backup tables that are absent from `tableNames`. */
-export function findMissingBackupTables(tableNames: Iterable<string>): string[] {
-  const present = new Set(tableNames);
+/** Required tables that may also be views (see {@link REQUIRED_BACKUP_TABLES}). */
+const VIEW_BACKUP_TABLES: ReadonlySet<string> = new Set(["userEpisodeWatches", "userMovieWatches"]);
+
+export interface SchemaObject {
+  name: string;
+  /** `type` from `sqlite_master`: "table", "view", "index" or "trigger". */
+  type: string;
+}
+
+/** Return the required backup tables that are absent from `objects`. */
+export function findMissingBackupTables(objects: Iterable<SchemaObject>): string[] {
+  const present = new Set<string>();
+  for (const { name, type } of objects) {
+    if (type === "table" || (type === "view" && VIEW_BACKUP_TABLES.has(name))) {
+      present.add(name);
+    }
+  }
   return REQUIRED_BACKUP_TABLES.filter((table) => !present.has(table));
 }
 

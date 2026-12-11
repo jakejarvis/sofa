@@ -16,6 +16,7 @@ import { type MotionStyle, type MotionValue, motion } from "motion/react";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { type PersonSummary, SharedBadge } from "@/components/groups/people-avatars";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useTiltEffect } from "@/hooks/use-tilt-effect";
@@ -52,6 +53,8 @@ interface CardInnerProps {
   voteAverage?: number | null;
   userStatus?: TitleStatus | null;
   episodeProgress?: { watched: number; total: number } | null;
+  /** Other group members following the title, or null if it isn't shared. */
+  sharedWith?: PersonSummary[] | null;
   tiltStyles?: TiltStyles;
 }
 
@@ -170,6 +173,7 @@ function CardInner({
   voteAverage,
   userStatus,
   episodeProgress,
+  sharedWith,
   tiltStyles,
 }: CardInnerProps) {
   const statusConfig = useStatusConfig();
@@ -259,8 +263,11 @@ function CardInner({
         <div className="text-muted-foreground mt-1.5 flex items-center gap-2 text-xs">
           <TypeIcon aria-hidden={true} className="text-primary/60 size-3.5 shrink-0" />
           {year && <span>{year}</span>}
+          <SharedBadge sharedWith={sharedWith} className="ml-auto" />
           {voteAverage != null && voteAverage > 0 && (
-            <span className="text-primary/80 ml-auto flex items-center gap-0.5">
+            <span
+              className={`text-primary/80 flex items-center gap-0.5 ${sharedWith ? "" : "ml-auto"}`}
+            >
               <IconStarFilled aria-hidden={true} className="size-[11px]" />
               {voteAverage.toFixed(1)}
             </span>
@@ -285,6 +292,7 @@ export function TitleCard({
   voteAverage,
   userStatus,
   episodeProgress,
+  sharedWith,
 }: TitleCardProps) {
   const {
     ref: tiltRef,
@@ -306,6 +314,7 @@ export function TitleCard({
         voteAverage={voteAverage}
         userStatus={userStatus}
         episodeProgress={episodeProgress}
+        sharedWith={sharedWith}
         tiltStyles={{
           imageStyle,
           glareBackground,

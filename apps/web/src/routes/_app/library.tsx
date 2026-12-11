@@ -8,10 +8,12 @@ import { z } from "zod";
 
 import { TitleGrid, TitleGridSectionSkeleton } from "@/components/dashboard/title-grid";
 import { LibraryToolbar } from "@/components/library/library-toolbar";
+import { ShareLibraryButton } from "@/components/library/share-library-button";
 import { RouteError } from "@/components/route-error";
 import { buttonVariants } from "@/components/ui/button";
 import { useInfiniteScroll } from "@/hooks/use-infinite-scroll";
 import { orpc } from "@/lib/orpc/client";
+import type { LibraryFilterInput } from "@sofa/api/schemas";
 
 const librarySearchSchema = z.object({
   search: z.string().optional().catch(undefined),
@@ -24,11 +26,13 @@ const librarySearchSchema = z.object({
   yearMax: z.number().optional().catch(undefined),
   contentRating: z.string().optional().catch(undefined),
   onMyServices: z.boolean().optional().catch(undefined),
+  shared: z.boolean().optional().catch(undefined),
   sortBy: z.string().optional().catch(undefined),
   sortDirection: z.enum(["asc", "desc"]).optional().catch(undefined),
 });
 
 type LibrarySearch = z.infer<typeof librarySearchSchema>;
+type LibraryFilterStatus = NonNullable<z.input<typeof LibraryFilterInput>["statuses"]>[number];
 
 export const Route = createFileRoute("/_app/library")({
   validateSearch: zodValidator(librarySearchSchema),
@@ -143,6 +147,7 @@ function LibraryPage() {
     if (search.yearMax) input.yearMax = search.yearMax;
     if (search.contentRating) input.contentRating = search.contentRating;
     if (search.onMyServices) input.onMyServices = true;
+    if (search.shared) input.shared = true;
     if (search.sortBy) input.sortBy = search.sortBy;
     if (search.sortDirection) input.sortDirection = search.sortDirection;
     return input;
@@ -177,6 +182,7 @@ function LibraryPage() {
     search.yearMin || search.yearMax ? 1 : 0,
     search.contentRating ? 1 : 0,
     search.onMyServices ? 1 : 0,
+    search.shared ? 1 : 0,
   ].reduce((a, b) => a + b, 0);
 
   return (
@@ -186,10 +192,29 @@ function LibraryPage() {
           <IconBooks aria-hidden={true} className="text-primary size-5" />
           <h1 className="font-display text-xl tracking-tight">{t`Library`}</h1>
         </div>
-        <Link to="/history" className={buttonVariants({ variant: "outline", size: "sm" })}>
-          <IconHistory aria-hidden={true} />
-          {t`History`}
-        </Link>
+        <div className="flex items-center gap-2">
+          <ShareLibraryButton
+            filters={{
+              search: search.search,
+              statuses: search.statuses as LibraryFilterStatus[] | undefined,
+              type: search.type,
+              genreId: search.genreId,
+              ratingMin: search.ratingMin,
+              ratingMax: search.ratingMax,
+              yearMin: search.yearMin,
+              yearMax: search.yearMax,
+              contentRating: search.contentRating,
+              onMyServices: search.onMyServices,
+              shared: search.shared,
+            }}
+            matchCount={totalResults}
+            filtered={activeFilterCount > 0 || !!search.search}
+          />
+          <Link to="/history" className={buttonVariants({ variant: "outline", size: "sm" })}>
+            <IconHistory aria-hidden={true} />
+            {t`History`}
+          </Link>
+        </div>
       </div>
 
       <LibraryToolbar
@@ -211,6 +236,7 @@ function LibraryPage() {
           yearMax: search.yearMax,
           contentRating: search.contentRating,
           onMyServices: search.onMyServices,
+          shared: search.shared,
         }}
         onFilterChange={handleFilterChange}
         onClearAll={handleClearAll}

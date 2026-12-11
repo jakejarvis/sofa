@@ -1,3 +1,4 @@
+import type { PersonSummary } from "@/components/groups/people-avatars";
 import { TitleCard, TitleCardSkeleton } from "@/components/title-card";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -12,6 +13,7 @@ interface TitleGridItem {
   voteAverage?: number | null;
   userStatus?: "in_watchlist" | "watching" | "caught_up" | "completed" | null;
   episodeProgress?: { watched: number; total: number } | null;
+  sharedWith?: PersonSummary[] | null;
 }
 
 export function TitleGridSectionSkeleton() {
@@ -51,6 +53,7 @@ export function TitleGrid({ items }: { items: TitleGridItem[] }) {
             voteAverage={t.voteAverage}
             userStatus={t.userStatus}
             episodeProgress={t.episodeProgress}
+            sharedWith={t.sharedWith}
           />
         </div>
       ))}

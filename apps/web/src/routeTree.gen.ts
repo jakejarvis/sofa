@@ -22,6 +22,7 @@ import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as AppUpcomingRouteImport } from './routes/_app/upcoming'
 import { Route as AuthLoginRouteImport } from './routes/_auth/login'
 import { Route as AuthRegisterRouteImport } from './routes/_auth/register'
+import { Route as AppJoinTokenRouteImport } from './routes/_app/join.$token'
 import { Route as AppPeopleIdRouteImport } from './routes/_app/people.$id'
 import { Route as AppTitlesIdRouteImport } from './routes/_app/titles.$id'
 
@@ -88,6 +89,11 @@ const AuthRegisterRoute = AuthRegisterRouteImport.update({
   path: '/register',
   getParentRoute: () => AuthRoute,
 } as any)
+const AppJoinTokenRoute = AppJoinTokenRouteImport.update({
+  id: '/join/$token',
+  path: '/join/$token',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppPeopleIdRoute = AppPeopleIdRouteImport.update({
   id: '/people/$id',
   path: '/people/$id',
@@ -111,6 +117,7 @@ export interface FileRoutesByFullPath {
   '/upcoming': typeof AppUpcomingRoute
   '/login': typeof AuthLoginRoute
   '/register': typeof AuthRegisterRoute
+  '/join/$token': typeof AppJoinTokenRoute
   '/people/$id': typeof AppPeopleIdRoute
   '/titles/$id': typeof AppTitlesIdRoute
 }
@@ -126,6 +133,7 @@ export interface FileRoutesByTo {
   '/upcoming': typeof AppUpcomingRoute
   '/login': typeof AuthLoginRoute
   '/register': typeof AuthRegisterRoute
+  '/join/$token': typeof AppJoinTokenRoute
   '/people/$id': typeof AppPeopleIdRoute
   '/titles/$id': typeof AppTitlesIdRoute
 }
@@ -144,6 +152,7 @@ export interface FileRoutesById {
   '/_app/upcoming': typeof AppUpcomingRoute
   '/_auth/login': typeof AuthLoginRoute
   '/_auth/register': typeof AuthRegisterRoute
+  '/_app/join/$token': typeof AppJoinTokenRoute
   '/_app/people/$id': typeof AppPeopleIdRoute
   '/_app/titles/$id': typeof AppTitlesIdRoute
 }
@@ -161,6 +170,7 @@ export interface FileRouteTypes {
     | '/upcoming'
     | '/login'
     | '/register'
+    | '/join/$token'
     | '/people/$id'
     | '/titles/$id'
   fileRoutesByTo: FileRoutesByTo
@@ -176,6 +186,7 @@ export interface FileRouteTypes {
     | '/upcoming'
     | '/login'
     | '/register'
+    | '/join/$token'
     | '/people/$id'
     | '/titles/$id'
   id:
@@ -193,6 +204,7 @@ export interface FileRouteTypes {
     | '/_app/upcoming'
     | '/_auth/login'
     | '/_auth/register'
+    | '/_app/join/$token'
     | '/_app/people/$id'
     | '/_app/titles/$id'
   fileRoutesById: FileRoutesById
@@ -297,6 +309,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRegisterRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/_app/join/$token': {
+      id: '/_app/join/$token'
+      path: '/join/$token'
+      fullPath: '/join/$token'
+      preLoaderRoute: typeof AppJoinTokenRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/people/$id': {
       id: '/_app/people/$id'
       path: '/people/$id'
@@ -322,6 +341,7 @@ interface AppRouteChildren {
   AppOnboardingRoute: typeof AppOnboardingRoute
   AppSettingsRoute: typeof AppSettingsRoute
   AppUpcomingRoute: typeof AppUpcomingRoute
+  AppJoinTokenRoute: typeof AppJoinTokenRoute
   AppPeopleIdRoute: typeof AppPeopleIdRoute
   AppTitlesIdRoute: typeof AppTitlesIdRoute
 }
@@ -334,6 +354,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppOnboardingRoute: AppOnboardingRoute,
   AppSettingsRoute: AppSettingsRoute,
   AppUpcomingRoute: AppUpcomingRoute,
+  AppJoinTokenRoute: AppJoinTokenRoute,
   AppPeopleIdRoute: AppPeopleIdRoute,
   AppTitlesIdRoute: AppTitlesIdRoute,
 }

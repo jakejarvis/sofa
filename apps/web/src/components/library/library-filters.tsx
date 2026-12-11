@@ -27,6 +27,7 @@ export interface LibraryFiltersProps {
     yearMax?: number;
     contentRating?: string;
     onMyServices?: boolean;
+    shared?: boolean;
   };
   onFilterChange: (key: string, value: unknown) => void;
   onClearAll: () => void;
@@ -67,6 +68,9 @@ export function LibraryFilters({
 }: LibraryFiltersProps) {
   const { t } = useLingui();
   const { data: genreData } = useQuery(orpc.library.genres.queryOptions());
+  const { data: groupData } = useQuery(orpc.groups.mine.queryOptions());
+  // Keep the switch visible while the filter is on, so it can be turned off.
+  const inGroup = !!groupData?.group || !!filters.shared;
 
   const statuses = useMemo(
     () => [
@@ -308,6 +312,19 @@ export function LibraryFilters({
         />
         <span className="text-muted-foreground text-[11px]">{t`On my services`}</span>
       </label>
+
+      {/* Shared with my group (only when in one) */}
+      {inGroup && (
+        <label className="flex cursor-pointer items-center gap-1.5">
+          <Switch
+            size="sm"
+            checked={filters.shared ?? false}
+            onCheckedChange={(checked) => onFilterChange("shared", checked || undefined)}
+            aria-label={t`Shared with my group`}
+          />
+          <span className="text-muted-foreground text-[11px]">{t`Shared`}</span>
+        </label>
+      )}
 
       {/* Clear */}
       {activeFilterCount > 0 && (

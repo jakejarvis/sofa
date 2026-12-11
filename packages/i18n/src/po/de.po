@@ -49,6 +49,11 @@ msgstr "{0, plural, one {# Titel} other {# Titel}}"
 #~ msgid "{0} · last <0/>"
 #~ msgstr "{0} · last <0/>"
 
+#. placeholder {0}: member.name
+#: apps/web/src/components/titles/title-group-button.tsx
+#~ msgid "{0} (you)"
+#~ msgstr ""
+
 #: apps/web/src/components/settings/backup-section.tsx
 #~ msgid "{0} {1, plural, one {backup} other {backups}} stored"
 #~ msgstr ""
@@ -85,6 +90,12 @@ msgstr "{0, plural, one {# Titel} other {# Titel}}"
 #~ msgid "{0} movies, {1} episodes"
 #~ msgstr ""
 
+#. placeholder {0}: member.watched
+#. placeholder {1}: member.total
+#: apps/web/src/components/titles/title-group-button.tsx
+#~ msgid "{0} of {1} episodes"
+#~ msgstr ""
+
 #: apps/web/src/components/settings/imports-section.tsx
 #~ msgid "{0} ratings"
 #~ msgstr ""
@@ -95,6 +106,11 @@ msgstr "{0, plural, one {# Titel} other {# Titel}}"
 
 #: apps/web/src/components/settings/system-health-section.tsx
 #~ msgid "{0} triggered"
+#~ msgstr ""
+
+#. placeholder {0}: member.name
+#: apps/web/src/components/titles/title-group-button.tsx
+#~ msgid "{0} watches {titleName} with the group"
 #~ msgstr ""
 
 #: apps/web/src/components/dashboard/continue-watching-card.tsx
@@ -125,6 +141,14 @@ msgstr "{cachedImageCount, plural, one {# zwischengespeichertes Bild} other {# z
 #~ msgid "{cachedImageCount} cached images"
 #~ msgstr "{cachedImageCount} cached images"
 
+#: apps/web/src/components/library/share-library-button.tsx
+msgid "{changed, plural, one {Shared # title with your group} other {Shared # titles with your group}}"
+msgstr ""
+
+#: apps/web/src/components/library/share-library-button.tsx
+msgid "{changed, plural, one {Stopped sharing # title} other {Stopped sharing # titles}}"
+msgstr ""
+
 #: apps/web/src/components/titles/use-title-actions.ts
 msgid "{count, plural, one {# earlier episode} other {# earlier episodes}} unwatched"
 msgstr "{count, plural, one {# frühere Episode} other {# frühere Episoden}} ungesehen"
@@ -132,6 +156,10 @@ msgstr "{count, plural, one {# frühere Episode} other {# frühere Episoden}} un
 #: apps/web/src/components/titles/cast-carousel.tsx
 msgid "{count, plural, one {# ep} other {# eps}}"
 msgstr "{count, plural, one {# Ep} other {# Eps}}"
+
+#: apps/web/src/components/library/share-library-button.tsx
+msgid "{count, plural, one {# title} other {# titles}}"
+msgstr ""
 
 #: apps/web/src/components/titles/use-title-actions.ts
 #~ msgid "{count} earlier {count, plural, one {episode} other {episodes}} unwatched"
@@ -168,6 +196,14 @@ msgstr "{label} getrennt"
 msgid "{label} URL regenerated"
 msgstr "{label}-URL neu generiert"
 
+#: apps/web/src/components/titles/title-group-button.tsx
+msgid "{memberName} (you)"
+msgstr ""
+
+#: apps/web/src/components/titles/title-group-button.tsx
+msgid "{memberName} watches {titleName} with the group"
+msgstr ""
+
 #: apps/web/src/components/settings/account-section.tsx
 #: apps/web/src/components/settings/imports-section.tsx
 msgid "{movieCount} movies, {episodeCount} episodes"
@@ -193,6 +229,10 @@ msgstr "{totalResults, plural, one {# Ergebnis} other {# Ergebnisse}}"
 #: apps/web/src/components/settings/imports-section.tsx
 msgid "{unresolvedCount} items have no external IDs and will be resolved by title search, which may be less accurate."
 msgstr "{unresolvedCount} Einträge haben keine externen IDs und werden über die Titelsuche aufgelöst, was weniger genau sein kann."
+
+#: apps/web/src/components/titles/title-group-button.tsx
+msgid "{watched} of {total} episodes"
+msgstr ""
 
 #: apps/web/src/components/title-card.tsx
 msgid "{watched}/{total, plural, one {# episode} other {# episodes}}"
@@ -399,6 +439,10 @@ msgstr "Alle Genres"
 msgid "All providers"
 msgstr "Alle Anbieter"
 
+#: apps/web/src/components/library/share-library-button.tsx
+msgid "All titles in your library that match the current filters. Everyone in the group follows them, so watches logged on them include everyone."
+msgstr ""
+
 #: apps/web/src/components/settings/registration-section.tsx
 msgid "Allow new users to create accounts"
 msgstr "Neuen Benutzern die Registrierung erlauben"
@@ -477,6 +521,10 @@ msgstr "Möchtest du {label} wirklich trennen? Die aktuelle URL wird nicht mehr 
 msgid "Are you sure you want to sign out?"
 msgstr "Möchtest du dich wirklich abmelden?"
 
+#: apps/web/src/routes/_app/join.$token.tsx
+msgid "Ask a member of the group for a new link."
+msgstr ""
+
 #: apps/web/src/components/settings/imports-section.tsx
 msgid "Authorization succeeded but failed to fetch your library. Please try again."
 msgstr "Autorisierung erfolgreich, aber die Bibliothek konnte nicht abgerufen werden. Bitte versuche es erneut."
@@ -501,6 +549,10 @@ msgstr "Automatische Update-Prüfung"
 msgid "Automatically back up your database on a schedule"
 msgstr "Datenbank automatisch nach Zeitplan sichern"
 
+#: apps/web/src/components/settings/group-section.tsx
+msgid "Automatically share new shows with the group"
+msgstr ""
+
 #: apps/web/src/components/settings/system-health-section.tsx
 msgid "Availability"
 msgstr "Verfügbarkeit"
@@ -513,6 +565,10 @@ msgstr "Verfügbarkeit"
 #: apps/native/src/app/(auth)/register.tsx
 msgid "Back to Login"
 msgstr "Zurück zur Anmeldung"
+
+#: apps/web/src/routes/_app/join.$token.tsx
+msgid "Back to the dashboard"
+msgstr ""
 
 #: apps/web/src/components/settings/system-health-section.tsx
 msgid "Background jobs"
@@ -579,10 +635,12 @@ msgstr ""
 #: apps/native/src/components/search/recently-viewed-list.tsx
 #: apps/native/src/components/settings/integration-card.tsx
 #: apps/native/src/components/titles/status-action-button.tsx
+#: apps/web/src/components/library/share-library-button.tsx
 #: apps/web/src/components/settings/account-section.tsx
 #: apps/web/src/components/settings/backup-restore-section.tsx
 #: apps/web/src/components/settings/backup-section.tsx
 #: apps/web/src/components/settings/danger-section.tsx
+#: apps/web/src/components/settings/group-section.tsx
 #: apps/web/src/components/settings/imports-section.tsx
 #: apps/web/src/components/titles/status-button.tsx
 #: apps/web/src/components/titles/title-seasons.tsx
@@ -606,6 +664,15 @@ msgstr ""
 msgid "Catch up"
 msgstr "Aufholen"
 
+#. placeholder {0}: member.catchUpCount
+#: apps/web/src/components/titles/title-group-button.tsx
+msgid "Catch up ({0, plural, one {# episode} other {# episodes}})"
+msgstr ""
+
+#: apps/web/src/components/groups/shared-titles-review.tsx
+msgid "Caught up"
+msgstr ""
+
 #: apps/native/src/app/(tabs)/(library)/index.tsx
 #: apps/native/src/components/library/filter-sheet.tsx
 #: apps/native/src/components/titles/status-action-button.tsx
@@ -620,9 +687,17 @@ msgstr "Auf dem Laufenden"
 #~ msgid "Caught up — marked {0} {1, plural, one {episode} other {episodes}} as watched"
 #~ msgstr ""
 
+#: apps/web/src/components/titles/title-group-button.tsx
+msgid "Caught up — marked {added, plural, one {# episode} other {# episodes}} as watched"
+msgstr ""
+
 #: apps/web/src/components/titles/use-title-actions.ts
 msgid "Caught up — marked {count, plural, one {# episode} other {# episodes}} as watched"
 msgstr "Aufgeholt — {count, plural, one {# Episode} other {# Episoden}} als gesehen markiert"
+
+#: apps/web/src/components/groups/shared-titles-review.tsx
+msgid "Caught up adds the group's earlier watches to your history. Watchlist adds the show without history. Either way, new watches the group logs include you. Not interested leaves it out of your library."
+msgstr ""
 
 #: apps/native/src/app/(tabs)/(settings)/index.tsx
 #: apps/native/src/app/change-password.tsx
@@ -662,6 +737,15 @@ msgstr "Prüfe..."
 msgid "Chinese"
 msgstr "Chinesisch"
 
+#. placeholder {0}: item.title.title
+#: apps/web/src/components/groups/shared-titles-review.tsx
+#~ msgid "Choice for {0}"
+#~ msgstr ""
+
+#: apps/web/src/components/groups/shared-titles-review.tsx
+msgid "Choice for {titleName}"
+msgstr ""
+
 #: apps/web/src/components/settings/imports-section.tsx
 #~ msgid "Choose how to import your {0} data."
 #~ msgstr ""
@@ -669,6 +753,10 @@ msgstr "Chinesisch"
 #: apps/web/src/components/settings/imports-section.tsx
 msgid "Choose how to import your {sourceLabel} data."
 msgstr "Wähle aus, wie du deine {sourceLabel}-Daten importieren möchtest."
+
+#: apps/web/src/routes/_app/join.$token.tsx
+msgid "Choose what to do with each show the group shares. You can change this later on the show's page."
+msgstr ""
 
 #: apps/web/src/components/settings/language-section.tsx
 #~ msgid "Choose your preferred display language"
@@ -833,6 +921,7 @@ msgid "Content Rating"
 msgstr "Altersfreigabe"
 
 #: apps/native/src/app/(tabs)/(settings)/index.tsx
+#: apps/web/src/components/groups/shared-titles-review.tsx
 #: apps/web/src/routes/_app/onboarding.tsx
 msgid "Continue"
 msgstr "Weiter"
@@ -850,6 +939,10 @@ msgstr "Kopiert"
 #: apps/web/src/components/setup/copy-button.tsx
 msgid "Copy"
 msgstr "Kopieren"
+
+#: apps/web/src/components/settings/group-section.tsx
+msgid "Copy invite link"
+msgstr ""
 
 #: apps/native/src/components/settings/integration-card.tsx
 #: apps/web/src/components/settings/integration-card.tsx
@@ -874,6 +967,10 @@ msgstr "Bibliothek konnte nicht geladen werden"
 
 #: apps/native/src/app/(auth)/server-url.tsx
 msgid "Could not reach the server. Check your connection and the URL."
+msgstr ""
+
+#: apps/web/src/components/settings/group-section.tsx
+msgid "Couldn't copy the link"
 msgstr ""
 
 #: apps/native/src/components/ui/load-more-footer.tsx
@@ -924,6 +1021,14 @@ msgstr "Konto erstellen"
 #: apps/native/src/app/(auth)/login.tsx
 msgid "Create an account"
 msgstr "Konto erstellen"
+
+#: apps/web/src/components/settings/group-section.tsx
+msgid "Create group"
+msgstr ""
+
+#: apps/web/src/components/settings/group-section.tsx
+msgid "Create invite link"
+msgstr ""
 
 #: apps/web/src/components/auth-form.tsx
 msgid "Create your account"
@@ -1106,6 +1211,10 @@ msgstr "Backup herunterladen"
 msgid "Download your library, watch history, and ratings as JSON"
 msgstr "Lade deine Bibliothek, den Wiedergabeverlauf und Bewertungen als JSON herunter"
 
+#: apps/web/src/components/settings/group-section.tsx
+msgid "Each link works once and expires after 7 days."
+msgstr ""
+
 #: packages/i18n/src/date-buckets.ts
 msgid "Earlier this week"
 msgstr ""
@@ -1261,6 +1370,10 @@ msgstr "Fehler ({errorCount})"
 msgid "Every {n}h"
 msgstr "Alle {n}h"
 
+#: apps/web/src/components/settings/group-section.tsx
+msgid "Every member can share shows, invite people and manage the group. Share a show from its page."
+msgstr ""
+
 #: apps/web/src/routes/_app/history.tsx
 msgid "Everything you've watched, newest first."
 msgstr ""
@@ -1290,6 +1403,7 @@ msgstr "Fehlgeschlagen"
 msgid "Failed to add to watchlist"
 msgstr "Konnte nicht zur Merkliste hinzugefügt werden"
 
+#: apps/web/src/components/titles/title-group-button.tsx
 #: apps/web/src/components/titles/use-title-actions.ts
 msgid "Failed to catch up"
 msgstr "Aufholen fehlgeschlagen"
@@ -1316,6 +1430,14 @@ msgstr "Konto konnte nicht erstellt werden"
 msgid "Failed to create backup"
 msgstr "Backup konnte nicht erstellt werden"
 
+#: apps/web/src/components/settings/group-section.tsx
+msgid "Failed to create group"
+msgstr ""
+
+#: apps/web/src/components/settings/group-section.tsx
+msgid "Failed to create invite"
+msgstr ""
+
 #: apps/web/src/components/settings/backup-section.tsx
 #: packages/i18n/src/errors.ts
 msgid "Failed to delete backup"
@@ -1328,6 +1450,14 @@ msgstr "{label} konnte nicht getrennt werden"
 
 #: packages/i18n/src/errors.ts
 msgid "Failed to export data"
+msgstr ""
+
+#: apps/web/src/routes/_app/join.$token.tsx
+msgid "Failed to join the group"
+msgstr ""
+
+#: apps/web/src/components/settings/group-section.tsx
+msgid "Failed to leave the group"
 msgstr ""
 
 #: apps/web/src/components/settings/backup-schedule-section.tsx
@@ -1411,10 +1541,22 @@ msgstr ""
 msgid "Failed to remove from library"
 msgstr "Konnte nicht aus der Bibliothek entfernt werden"
 
+#: apps/web/src/components/settings/group-section.tsx
+msgid "Failed to remove member"
+msgstr ""
+
 #: apps/native/src/app/(tabs)/(settings)/index.tsx
 #: apps/web/src/components/settings/account-section.tsx
 msgid "Failed to remove profile picture"
 msgstr "Profilbild konnte nicht entfernt werden"
+
+#: apps/web/src/components/settings/group-section.tsx
+msgid "Failed to revoke invite"
+msgstr ""
+
+#: apps/web/src/components/groups/shared-titles-review.tsx
+msgid "Failed to save your choices"
+msgstr ""
 
 #: apps/native/src/app/(auth)/login.tsx
 msgid "Failed to sign in"
@@ -1473,6 +1615,7 @@ msgid "Failed to update scheduled backup setting"
 msgstr "Einstellung für geplante Backups konnte nicht aktualisiert werden"
 
 #: apps/native/src/app/(tabs)/(settings)/index.tsx
+#: apps/web/src/components/settings/group-section.tsx
 #: apps/web/src/components/settings/streaming-services-section.tsx
 #: apps/web/src/components/settings/update-check-section.tsx
 #: apps/web/src/routes/_app/onboarding.tsx
@@ -1608,6 +1751,39 @@ msgstr "Zu den Einstellungen"
 msgid "Go to upcoming"
 msgstr "Zu Demnächst"
 
+#: apps/web/src/components/library/share-library-button.tsx
+#: apps/web/src/components/settings/group-section.tsx
+#: apps/web/src/routes/_app/settings.tsx
+msgid "Group"
+msgstr ""
+
+#: apps/web/src/components/settings/group-section.tsx
+msgid "Group created"
+msgstr ""
+
+#: apps/web/src/components/settings/group-section.tsx
+msgid "Group name"
+msgstr ""
+
+#: apps/web/src/components/settings/group-section.tsx
+msgid "Group name, e.g. \"Couch crew\""
+msgstr ""
+
+#: packages/i18n/src/errors.ts
+msgid "Group not found"
+msgstr ""
+
+#. placeholder {0}: item.groupWatched
+#. placeholder {1}: item.total
+#. placeholder {2}: item.myWatched
+#: apps/web/src/components/groups/shared-titles-review.tsx
+#~ msgid "Group: {0} of {1} episodes · You: {2}"
+#~ msgstr ""
+
+#: apps/web/src/components/groups/shared-titles-review.tsx
+msgid "Group: {groupWatched} of {total} episodes · You: {myWatched}"
+msgstr ""
+
 #: apps/web/src/routes/setup.tsx
 msgid "Head to <0>themoviedb.org{linkIcon}</0> and sign up for a free account."
 msgstr "Besuche <0>themoviedb.org{linkIcon}</0> und erstelle ein kostenloses Konto."
@@ -1642,6 +1818,10 @@ msgstr ""
 #: apps/web/src/components/nav-bar.tsx
 msgid "Home"
 msgstr "Startseite"
+
+#: apps/web/src/components/titles/title-group-button.tsx
+msgid "I watch {titleName} with the group"
+msgstr ""
 
 #: apps/native/src/app/(tabs)/(settings)/index.tsx
 #: apps/web/src/components/settings/system-health-section.tsx
@@ -1778,6 +1958,18 @@ msgstr ""
 msgid "Invalid token"
 msgstr "Ungültiger Token"
 
+#: apps/web/src/components/settings/group-section.tsx
+msgid "Invite link"
+msgstr ""
+
+#: apps/web/src/components/settings/group-section.tsx
+msgid "Invite link copied"
+msgstr ""
+
+#: apps/web/src/components/settings/group-section.tsx
+msgid "Invite links"
+msgstr ""
+
 #: apps/web/src/components/explore/discover-section.tsx
 msgid "Italian"
 msgstr "Italienisch"
@@ -1798,6 +1990,28 @@ msgstr "Aufgabe"
 
 #: packages/i18n/src/errors.ts
 msgid "Job not found"
+msgstr ""
+
+#. placeholder {0}: preview.group.name
+#: apps/web/src/routes/_app/join.$token.tsx
+#~ msgid "Join {0}"
+#~ msgstr ""
+
+#: apps/web/src/routes/_app/join.$token.tsx
+msgid "Join {previewName}"
+msgstr ""
+
+#: apps/web/src/routes/_app/join.$token.tsx
+msgid "Join a group"
+msgstr ""
+
+#. placeholder {0}: formatDate(member.joinedAt)
+#: apps/web/src/components/settings/group-section.tsx
+#~ msgid "Joined {0}"
+#~ msgstr ""
+
+#: apps/web/src/components/settings/group-section.tsx
+msgid "Joined {joined}"
 msgstr ""
 
 #: apps/web/src/components/settings/backup-schedule-section.tsx
@@ -1879,6 +2093,19 @@ msgstr "Letzter Lauf erfolgreich"
 msgid "Last watched"
 msgstr ""
 
+#. placeholder {0}: group.name
+#: apps/web/src/components/settings/group-section.tsx
+#~ msgid "Leave {0}?"
+#~ msgstr ""
+
+#: apps/web/src/components/settings/group-section.tsx
+msgid "Leave {groupName}?"
+msgstr ""
+
+#: apps/web/src/components/settings/group-section.tsx
+msgid "Leave group"
+msgstr ""
+
 #: apps/native/src/app/(tabs)/(library)/_layout.tsx
 #: apps/native/src/components/navigation/native-tab-bar.android.tsx
 #: apps/native/src/components/navigation/native-tab-bar.tsx
@@ -1957,6 +2184,10 @@ msgstr "Alle als gesehen markieren"
 #: apps/native/src/components/ui/poster-card.tsx
 #~ msgid "Mark as Watched"
 #~ msgstr ""
+
+#: apps/web/src/components/titles/title-group-button.tsx
+msgid "Mark as watched with the group"
+msgstr ""
 
 #: apps/native/src/components/ui/poster-card.tsx
 #~ msgid "Mark as Watching"
@@ -2052,6 +2283,7 @@ msgstr ""
 #: apps/native/src/app/title/[id].tsx
 #: apps/native/src/hooks/use-title-actions.ts
 #: apps/native/src/lib/title-actions.ts
+#: apps/web/src/components/titles/title-group-button.tsx
 msgid "Marked as watched"
 msgstr "Als gesehen markiert"
 
@@ -2071,6 +2303,19 @@ msgstr ""
 #: apps/web/src/components/settings/account-section.tsx
 msgid "Member since {memberSince}"
 msgstr "Mitglied seit {memberSince}"
+
+#: apps/web/src/components/settings/group-section.tsx
+#: apps/web/src/components/titles/title-group-button.tsx
+msgid "Members"
+msgstr ""
+
+#: apps/web/src/routes/_app/join.$token.tsx
+#~ msgid "Members of a group can share shows with each other. Watches logged on a shared show count for everyone following it, and each of you keeps your own history. Every member can manage the group, so only join groups of people you trust."
+#~ msgstr ""
+
+#: apps/web/src/routes/_app/join.$token.tsx
+msgid "Members of a group can share shows with each other. Watches logged on a shared show count for everyone following it. Every member can manage the group, so only join groups of people you trust."
+msgstr ""
 
 #: apps/native/src/components/library/filter-sheet.tsx
 msgid "Min"
@@ -2224,6 +2469,10 @@ msgstr "Das neue Passwort muss mindestens 8 Zeichen lang sein"
 msgid "New Season"
 msgstr "Neue Staffel"
 
+#: apps/web/src/components/library/share-library-button.tsx
+msgid "New watches on these titles will only count for whoever logs them. Watches already logged stay as they are."
+msgstr ""
+
 #: apps/web/src/components/explore/discover-section.tsx
 #: apps/web/src/components/people/filmography-grid.tsx
 msgid "Newest"
@@ -2310,6 +2559,22 @@ msgstr "Nicht konfiguriert"
 #: apps/native/src/app/+not-found.tsx
 msgid "Not Found"
 msgstr "Nicht gefunden"
+
+#: apps/web/src/components/groups/shared-titles-review.tsx
+msgid "Not interested"
+msgstr ""
+
+#: apps/web/src/routes/_app/join.$token.tsx
+msgid "Not now"
+msgstr ""
+
+#: apps/web/src/components/titles/title-group-button.tsx
+msgid "Not watched"
+msgstr ""
+
+#: apps/web/src/components/groups/shared-titles-review.tsx
+msgid "Not watched yet"
+msgstr ""
 
 #: apps/native/src/lib/widgets.ts
 msgid "Nothing to watch"
@@ -2811,9 +3076,36 @@ msgid "Release Date"
 msgstr "Erscheinungsdatum"
 
 #: apps/native/src/components/titles/status-action-button.tsx
+#: apps/web/src/components/settings/group-section.tsx
 #: apps/web/src/components/titles/status-button.tsx
 msgid "Remove"
 msgstr "Entfernen"
+
+#. placeholder {0}: member.name
+#: apps/web/src/components/settings/group-section.tsx
+#~ msgid "Remove {0} from the group"
+#~ msgstr ""
+
+#. placeholder {0}: removing?.name
+#: apps/web/src/components/settings/group-section.tsx
+#~ msgid "Remove {0} from the group?"
+#~ msgstr ""
+
+#: apps/web/src/components/settings/group-section.tsx
+msgid "Remove {memberName} from the group"
+msgstr ""
+
+#: apps/web/src/components/settings/group-section.tsx
+msgid "Remove {removingName} from the group?"
+msgstr ""
+
+#: apps/web/src/components/history/history-row.tsx
+msgid "Remove for everyone"
+msgstr ""
+
+#: apps/web/src/components/history/history-row.tsx
+msgid "Remove for me"
+msgstr ""
 
 #: apps/native/src/components/history/history-row.tsx
 #: apps/web/src/components/history/history-row.tsx
@@ -2865,6 +3157,10 @@ msgstr ""
 #: apps/web/src/components/titles/use-title-actions.ts
 msgid "Removed from library"
 msgstr "Aus Bibliothek entfernt"
+
+#: apps/web/src/components/settings/group-section.tsx
+msgid "Rename group"
+msgstr ""
 
 #: apps/web/src/components/titles/title-availability.tsx
 #~ msgid "Rent"
@@ -2956,6 +3252,10 @@ msgstr "Zur Startseite"
 msgid "Review what was found and choose what to import."
 msgstr "Überprüfe die gefundenen Einträge und wähle aus, was importiert werden soll."
 
+#: apps/web/src/components/settings/group-section.tsx
+msgid "Revoke"
+msgstr ""
+
 #: apps/web/src/components/settings/system-health-section.tsx
 msgid "Run now"
 msgstr "Jetzt ausführen"
@@ -2990,6 +3290,8 @@ msgid "Saturday"
 msgstr "Samstag"
 
 #: apps/native/src/app/(tabs)/(settings)/index.tsx
+#: apps/web/src/components/groups/shared-titles-review.tsx
+#: apps/web/src/components/settings/group-section.tsx
 msgid "Save"
 msgstr "Speichern"
 
@@ -3114,6 +3416,10 @@ msgstr "Wähle deine Streamingdienste aus, um dein Erlebnis zu personalisieren"
 msgid "Self-hosted movie & TV tracker"
 msgstr "Selbstgehosteter Film- & Serien-Tracker"
 
+#: apps/web/src/components/settings/group-section.tsx
+msgid "Send this link to the person you want to invite. It is only shown now; if you lose it, revoke it and create a new one."
+msgstr ""
+
 #: apps/web/src/routes/_app/settings.tsx
 msgid "Server"
 msgstr ""
@@ -3134,6 +3440,10 @@ msgstr "Server-URL"
 #: apps/native/src/hooks/use-server-connection.ts
 msgid "Session expired"
 msgstr "Sitzung abgelaufen"
+
+#: apps/web/src/components/groups/shared-titles-review.tsx
+msgid "Set all to:"
+msgstr ""
 
 #: apps/native/src/app/(tabs)/(settings)/index.tsx
 msgid "Set password"
@@ -3166,6 +3476,65 @@ msgstr "Einrichtungsanleitung"
 msgid "Setup required"
 msgstr "Einrichtung erforderlich"
 
+#: apps/web/src/components/titles/title-group-button.tsx
+msgid "Share"
+msgstr ""
+
+#: apps/web/src/components/library/share-library-button.tsx
+msgid "Share {titles}"
+msgstr ""
+
+#: apps/web/src/components/library/share-library-button.tsx
+msgid "Share {titles} with {groupName}?"
+msgstr ""
+
+#: apps/web/src/components/library/share-library-button.tsx
+msgid "Share all {titles}"
+msgstr ""
+
+#: apps/web/src/components/library/share-library-button.tsx
+msgid "Share these {titles}"
+msgstr ""
+
+#. placeholder {0}: state.groupName
+#: apps/web/src/components/titles/title-group-button.tsx
+#~ msgid "Share with {0}"
+#~ msgstr ""
+
+#: apps/web/src/components/titles/title-group-button.tsx
+msgid "Share with {groupName}"
+msgstr ""
+
+#: apps/web/src/components/titles/title-group-button.tsx
+msgid "Share with group"
+msgstr ""
+
+#: apps/web/src/components/library/library-filters.tsx
+msgid "Shared"
+msgstr ""
+
+#. placeholder {0}: state.groupName
+#: apps/web/src/components/titles/title-group-button.tsx
+#~ msgid "Shared with {0}"
+#~ msgstr ""
+
+#: apps/web/src/components/titles/title-group-button.tsx
+msgid "Shared with {groupName}"
+msgstr ""
+
+#: apps/web/src/components/library/library-filters.tsx
+msgid "Shared with my group"
+msgstr ""
+
+#: apps/web/src/components/groups/people-avatars.tsx
+#: apps/web/src/routes/_app/join.$token.tsx
+msgid "Shared with your group"
+msgstr ""
+
+#: apps/web/src/components/groups/people-avatars.tsx
+msgid "Shared with your group: {names}"
+msgstr ""
+
 #: apps/native/src/components/ui/expandable-text.tsx
 #: apps/web/src/components/expandable-text.tsx
 msgid "Show less"
@@ -3174,6 +3543,10 @@ msgstr "Weniger anzeigen"
 #: apps/native/src/components/ui/expandable-text.tsx
 msgid "Show more"
 msgstr "Mehr anzeigen"
+
+#: apps/web/src/components/settings/group-section.tsx
+msgid "Shows you add to your library from now on are shared with everyone in the group."
+msgstr ""
 
 #: apps/web/src/components/ui/sidebar.tsx
 msgid "Sidebar"
@@ -3231,6 +3604,10 @@ msgstr "Von anderen Sitzungen abmelden"
 
 #: apps/native/src/app/(auth)/login.tsx
 msgid "Sign-in didn't complete"
+msgstr ""
+
+#: apps/web/src/components/groups/shared-titles-review.tsx
+msgid "Skip"
 msgstr ""
 
 #: apps/web/src/routes/_app/onboarding.tsx
@@ -3341,6 +3718,22 @@ msgstr ""
 msgid "Status updated"
 msgstr "Status aktualisiert"
 
+#: apps/web/src/components/library/share-library-button.tsx
+msgid "Stop sharing {titles}"
+msgstr ""
+
+#: apps/web/src/components/library/share-library-button.tsx
+msgid "Stop sharing {titles} with {groupName}?"
+msgstr ""
+
+#: apps/web/src/components/library/share-library-button.tsx
+msgid "Stop sharing all {titles}"
+msgstr ""
+
+#: apps/web/src/components/library/share-library-button.tsx
+msgid "Stop sharing these {titles}"
+msgstr ""
+
 #: apps/web/src/components/settings/system-health-section.tsx
 msgid "Storage"
 msgstr "Speicher"
@@ -3394,6 +3787,10 @@ msgstr ""
 msgid "That URL doesn't look right. Include the full server address."
 msgstr ""
 
+#: apps/web/src/components/groups/shared-titles-review.tsx
+msgid "The group hasn't shared anything yet. Share a show from its page."
+msgstr ""
+
 #: apps/native/src/app/+not-found.tsx
 msgid "The page you're looking for doesn't exist."
 msgstr "Die gesuchte Seite existiert nicht."
@@ -3401,6 +3798,10 @@ msgstr "Die gesuchte Seite existiert nicht."
 #: apps/web/src/routes/_app/people.$id.tsx
 msgid "The person you're looking for doesn't exist or may have been removed from the database."
 msgstr "Die gesuchte Person existiert nicht oder wurde möglicherweise aus der Datenbank entfernt."
+
+#: apps/web/src/components/titles/title-group-button.tsx
+msgid "The switch next to each member decides whether new watches include them."
+msgstr ""
 
 #: apps/web/src/routes/_app/titles.$id.tsx
 msgid "The title you're looking for doesn't exist or may have been removed from the database."
@@ -3410,12 +3811,24 @@ msgstr "Der gesuchte Titel existiert nicht oder wurde möglicherweise aus der Da
 msgid "then"
 msgstr "dann"
 
+#: apps/web/src/components/settings/group-section.tsx
+msgid "They keep their watch history. They can rejoin with a new invite link."
+msgstr ""
+
 #: apps/native/src/app/(auth)/server-url.tsx
 msgid "This doesn't appear to be a Sofa server. Double-check the URL."
 msgstr ""
 
 #: packages/i18n/src/errors.ts
 msgid "This import cannot be cancelled"
+msgstr ""
+
+#: apps/web/src/routes/_app/join.$token.tsx
+msgid "This invite link can't be used."
+msgstr ""
+
+#: packages/i18n/src/errors.ts
+msgid "This invite link is invalid, expired, or has already been used"
 msgstr ""
 
 #: packages/i18n/src/errors.ts
@@ -3438,6 +3851,10 @@ msgstr "Diesen Monat"
 #: apps/web/src/routes/__root.tsx
 msgid "This page was left on the cutting room floor. It may have been moved, removed, or never made it past the screenplay."
 msgstr "Diese Seite ist auf dem Schneidetisch gelandet. Sie wurde möglicherweise verschoben, entfernt oder hat es nie über das Drehbuch hinaus geschafft."
+
+#: packages/i18n/src/errors.ts
+msgid "This person is not a member of the group"
+msgstr ""
 
 #: apps/native/src/app/(tabs)/(settings)/index.tsx
 #: apps/web/src/routes/_app/settings.tsx
@@ -3564,6 +3981,10 @@ msgstr "TMDB-Bewertung"
 #: apps/web/src/components/library/library-filters.tsx
 #~ msgid "To"
 #~ msgstr "To"
+
+#: apps/web/src/components/settings/group-section.tsx
+msgid "To join an existing group, open an invite link from one of its members."
+msgstr ""
 
 #: apps/native/src/app/(tabs)/(home)/index.tsx
 msgid "today"
@@ -3700,6 +4121,16 @@ msgstr "Nicht erreichbar"
 msgid "Untitled"
 msgstr "Ohne Titel"
 
+#. placeholder {0}: formatDate(invite.createdAt)
+#. placeholder {1}: formatDate(invite.expiresAt)
+#: apps/web/src/components/settings/group-section.tsx
+#~ msgid "Unused link, created {0}, expires {1}"
+#~ msgstr ""
+
+#: apps/web/src/components/settings/group-section.tsx
+msgid "Unused link, created {createdOn}, expires {expires}"
+msgstr ""
+
 #: apps/web/src/components/titles/title-seasons.tsx
 msgid "Unwatch all"
 msgstr "Alle als ungesehen markieren"
@@ -3759,7 +4190,10 @@ msgstr "Update-Prüfung deaktiviert"
 msgid "Update checks enabled"
 msgstr "Update-Prüfung aktiviert"
 
+#: apps/web/src/components/library/share-library-button.tsx
 #: apps/web/src/components/settings/account-section.tsx
+#: apps/web/src/components/settings/group-section.tsx
+#: apps/web/src/components/titles/title-group-button.tsx
 msgid "Update failed"
 msgstr "Aktualisierung fehlgeschlagen"
 
@@ -3872,6 +4306,18 @@ msgstr ""
 #~ msgid "Watch on {name}"
 #~ msgstr ""
 
+#: apps/web/src/components/settings/group-section.tsx
+#~ msgid "Watch together with people you trust. Shows you share with your group are tracked for everyone who follows them, and each of you keeps your own history."
+#~ msgstr ""
+
+#: apps/web/src/components/settings/group-section.tsx
+msgid "Watch together with people you trust. Shows you share with your group are tracked for everyone who follows them."
+msgstr ""
+
+#: apps/web/src/components/titles/title-group-button.tsx
+msgid "Watched"
+msgstr ""
+
 #: apps/native/src/components/titles/season-accordion.tsx
 #: apps/native/src/lib/title-actions.ts
 #: apps/web/src/components/titles/use-title-actions.ts
@@ -3882,6 +4328,14 @@ msgstr "Alle Episoden von {seasonLabel} als gesehen markiert"
 #~ msgid "Watched all of {seasonName}"
 #~ msgstr ""
 
+#: apps/web/src/components/groups/shared-titles-review.tsx
+msgid "Watched by the group"
+msgstr ""
+
+#: apps/web/src/components/groups/shared-titles-review.tsx
+msgid "Watched by the group and you"
+msgstr ""
+
 #: apps/web/src/components/titles/use-title-actions.ts
 msgid "Watched S{seasonNum} E{epNum}"
 msgstr "S{seasonNum} E{epNum} als gesehen markiert"
@@ -3889,6 +4343,27 @@ msgstr "S{seasonNum} E{epNum} als gesehen markiert"
 #: apps/native/src/components/titles/season-accordion.tsx
 msgid "Watched S{sNum} E{eNum}"
 msgstr "S{sNum} E{eNum} als gesehen markiert"
+
+#. placeholder {0}: item.participants.map((p) => p.name).join(", ")
+#: apps/web/src/components/history/history-row.tsx
+#~ msgid "Watched together by {0}"
+#~ msgstr ""
+
+#: apps/web/src/components/history/history-row.tsx
+msgid "Watched together by {participantNames}"
+msgstr ""
+
+#: apps/web/src/components/groups/participant-picker.tsx
+msgid "Watched together with"
+msgstr ""
+
+#: apps/web/src/components/titles/title-group-button.tsx
+msgid "Watches logged on a shared title include everyone who follows it."
+msgstr ""
+
+#: apps/web/src/components/titles/title-group-button.tsx
+#~ msgid "Watches logged on a shared title include everyone who follows it. Nobody's history is copied."
+#~ msgstr ""
 
 #: apps/native/src/app/(tabs)/(home)/upcoming.tsx
 #: apps/native/src/app/(tabs)/(library)/index.tsx
@@ -3906,6 +4381,7 @@ msgstr "Am Schauen"
 #: apps/native/src/app/(tabs)/(library)/index.tsx
 #: apps/native/src/components/library/filter-sheet.tsx
 #: apps/native/src/components/titles/status-action-button.tsx
+#: apps/web/src/components/groups/shared-titles-review.tsx
 #: apps/web/src/components/library/library-filters.tsx
 #: apps/web/src/components/settings/imports-section.tsx
 #: apps/web/src/components/titles/status-button.tsx
@@ -3976,6 +4452,35 @@ msgstr "Jahr"
 msgid "Yesterday"
 msgstr ""
 
+#: apps/web/src/components/settings/group-section.tsx
+msgid "You"
+msgstr ""
+
+#: packages/i18n/src/errors.ts
+msgid "You are already in a group. Leave it first to join another one."
+msgstr ""
+
+#: packages/i18n/src/errors.ts
+msgid "You can only log watches for members of your group"
+msgstr ""
+
+#. placeholder {0}: group.name
+#: apps/web/src/routes/_app/join.$token.tsx
+#~ msgid "You joined {0}"
+#~ msgstr ""
+
+#: apps/web/src/routes/_app/join.$token.tsx
+msgid "You joined {groupName}"
+msgstr ""
+
+#: apps/web/src/components/settings/group-section.tsx
+msgid "You keep your watch history, including what you watched together. Shared shows will no longer include you by default. If you are the last member, the group is deleted."
+msgstr ""
+
+#: apps/web/src/components/settings/group-section.tsx
+msgid "You left the group"
+msgstr ""
+
 #: apps/native/src/app/(tabs)/(settings)/index.tsx
 msgid "You'll be signed out to change the server URL."
 msgstr "Du wirst abgemeldet, um die Server-URL zu ändern."
@@ -4003,6 +4508,10 @@ msgstr "Dein Code:"
 msgid "Your library is empty"
 msgstr "Deine Bibliothek ist leer"
 
+#: apps/web/src/components/groups/shared-titles-review.tsx
+msgid "Your library is up to date with the group"
+msgstr ""
+
 #: apps/native/src/app/(auth)/register.tsx
 msgid "Your name"
 msgstr "Dein Name"
@@ -4010,3 +4519,7 @@ msgstr "Dein Name"
 #: apps/web/src/components/auth-form.tsx
 msgid "Your name…"
 msgstr "Dein Name…"
+
+#: apps/web/src/components/library/share-library-button.tsx
+msgid "Your whole library. Everyone in the group follows these titles, so watches logged on them include everyone."
+msgstr ""

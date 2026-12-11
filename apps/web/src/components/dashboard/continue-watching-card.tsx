@@ -3,6 +3,7 @@ import { useLingui } from "@lingui/react/macro";
 import { IconCheck, IconPlayerPlay } from "@tabler/icons-react";
 import { Link } from "@tanstack/react-router";
 
+import { type PersonSummary, SharedBadge } from "@/components/groups/people-avatars";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { thumbHashToUrl } from "@/lib/thumbhash";
@@ -26,6 +27,8 @@ export interface ContinueWatchingItemProps {
   } | null;
   totalEpisodes: number;
   watchedEpisodes: number;
+  /** Other group members following the show, or null if it isn't shared. */
+  sharedWith?: PersonSummary[] | null;
 }
 
 export function ContinueWatchingCard({ item }: { item: ContinueWatchingItemProps }) {
@@ -90,9 +93,12 @@ export function ContinueWatchingCard({ item }: { item: ContinueWatchingItemProps
         <div className="flex items-center gap-3 p-3">
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium">{item.title.title}</p>
-            <p className="text-muted-foreground text-xs">
-              {t`${watchedEpisodes}/${plural(totalEpisodes, { one: "# episode", other: "# episodes" })}`}
-            </p>
+            <div className="text-muted-foreground flex items-center gap-2 text-xs">
+              <span>
+                {t`${watchedEpisodes}/${plural(totalEpisodes, { one: "# episode", other: "# episodes" })}`}
+              </span>
+              <SharedBadge sharedWith={item.sharedWith} />
+            </div>
           </div>
           <div className="bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors">
             <IconPlayerPlay aria-hidden={true} className="size-3.5" />

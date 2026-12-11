@@ -8,6 +8,7 @@ import { LogWatchDialog } from "./log-watch-dialog";
 import { StarRating } from "./star-rating";
 import { StatusButton } from "./status-button";
 import { useTitleContext, useTitleUserInfo } from "./title-context";
+import { TitleGroupButton } from "./title-group-button";
 import { useTitleActions } from "./use-title-actions";
 
 export function TitleActions() {
@@ -41,6 +42,7 @@ export function TitleActions() {
         </Button>
       )}
       {titleType === "movie" && <LogWatchDialog titleId={titleId} />}
+      <TitleGroupButton />
       <Separator orientation="vertical" className="bg-border/50 mx-0.5 my-auto h-6" />
       <StarRating value={userRating ?? 0} onChange={handleRating} />
     </div>

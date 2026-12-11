@@ -7,10 +7,27 @@ import { UpdateToast } from "@/components/update-toast";
 import { authClient } from "@/lib/auth/client";
 import { client } from "@/lib/orpc/client";
 
+// An invite link opened while signed out is resumed after signing in.
+const PENDING_INVITE_KEY = "sofa:pending-invite";
+const INVITE_PATH = /^\/join\/[\w-]+$/;
+
+function resumePendingInvite(pathname: string) {
+  const pending = sessionStorage.getItem(PENDING_INVITE_KEY);
+  if (!pending) return;
+  sessionStorage.removeItem(PENDING_INVITE_KEY);
+  if (INVITE_PATH.test(pending) && pending !== pathname) throw redirect({ href: pending });
+}
+
 export const Route = createFileRoute("/_app")({
-  beforeLoad: async () => {
+  beforeLoad: async ({ location }) => {
     const { data: session } = await authClient.getSession();
-    if (!session) throw redirect({ to: "/login" });
+    if (!session) {
+      if (INVITE_PATH.test(location.pathname)) {
+        sessionStorage.setItem(PENDING_INVITE_KEY, location.pathname);
+      }
+      throw redirect({ to: "/login" });
+    }
+    resumePendingInvite(location.pathname);
 
     let updateCheck = null;
     if (session.user.role === "admin") {
