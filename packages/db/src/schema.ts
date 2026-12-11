@@ -1,5 +1,13 @@
 import { sql } from "drizzle-orm";
-import { index, int, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import {
+  index,
+  int,
+  real,
+  sqliteTable,
+  sqliteView,
+  text,
+  uniqueIndex,
+} from "drizzle-orm/sqlite-core";
 
 // Helper for UUID primary keys
 const uuidPk = () =>
@@ -192,52 +200,132 @@ export const userTitleStatus = sqliteTable(
   ],
 );
 
-export const userMovieWatches = sqliteTable(
-  "userMovieWatches",
+const watchSourceEnum = ["manual", "import", "plex", "jellyfin", "emby"] as const;
+
+/** One viewing of a movie. Who took part is in `movieWatchParticipants`. */
+export const movieWatchEvents = sqliteTable(
+  "movieWatchEvents",
   {
     id: uuidPk(),
-    userId: text("userId")
-      .notNull()
-      .references(() => user.id, { onDelete: "cascade" }),
     titleId: text("titleId")
       .notNull()
       .references(() => titles.id, { onDelete: "cascade" }),
     watchedAt: int("watchedAt", { mode: "timestamp" }).notNull(),
-    source: text("source", {
-      enum: ["manual", "import", "plex", "jellyfin", "emby"],
-    })
-      .notNull()
-      .default("manual"),
+    source: text("source", { enum: watchSourceEnum }).notNull().default("manual"),
+    /** Who logged the event. Null if that user was deleted. */
+    actorUserId: text("actorUserId").references(() => user.id, { onDelete: "set null" }),
   },
   (table) => [
-    index("userMovieWatches_userId_watchedAt").on(table.userId, table.watchedAt),
-    index("userMovieWatches_titleId").on(table.titleId),
-    index("userMovieWatches_userId_titleId").on(table.userId, table.titleId),
+    index("movieWatchEvents_titleId").on(table.titleId),
+    index("movieWatchEvents_watchedAt").on(table.watchedAt),
   ],
 );
 
-export const userEpisodeWatches = sqliteTable(
-  "userEpisodeWatches",
+export const movieWatchParticipants = sqliteTable(
+  "movieWatchParticipants",
   {
     id: uuidPk(),
+    eventId: text("eventId")
+      .notNull()
+      .references(() => movieWatchEvents.id, { onDelete: "cascade" }),
     userId: text("userId")
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
+    // Copies of the event's titleId/watchedAt, so per-user lookups and history
+    // ordering can use an index. Kept in sync by the `movieWatchEvents_sync`
+    // trigger.
+    titleId: text("titleId")
+      .notNull()
+      .references(() => titles.id, { onDelete: "cascade" }),
+    watchedAt: int("watchedAt", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    uniqueIndex("movieWatchParticipants_eventId_userId").on(table.eventId, table.userId),
+    index("movieWatchParticipants_userId_watchedAt").on(table.userId, table.watchedAt),
+    index("movieWatchParticipants_userId_titleId").on(table.userId, table.titleId),
+    // For the cascade when a title is deleted.
+    index("movieWatchParticipants_titleId").on(table.titleId),
+  ],
+);
+
+/**
+ * Read-only view with the shape of the former `userMovieWatches` table: one
+ * row per participant of a movie watch event. `id` is the participant id.
+ * Writes go to the two tables above.
+ */
+export const userMovieWatches = sqliteView("userMovieWatches", {
+  id: text("id").notNull(),
+  userId: text("userId").notNull(),
+  titleId: text("titleId").notNull(),
+  watchedAt: int("watchedAt", { mode: "timestamp" }).notNull(),
+  source: text("source", { enum: watchSourceEnum }).notNull(),
+  eventId: text("eventId").notNull(),
+  actorUserId: text("actorUserId"),
+}).as(
+  sql`SELECT p."id" AS "id", p."userId" AS "userId", p."titleId" AS "titleId", p."watchedAt" AS "watchedAt", e."source" AS "source", e."id" AS "eventId", e."actorUserId" AS "actorUserId" FROM "movieWatchParticipants" p JOIN "movieWatchEvents" e ON e."id" = p."eventId"`,
+);
+
+/** One viewing of an episode. Who took part is in `episodeWatchParticipants`. */
+export const episodeWatchEvents = sqliteTable(
+  "episodeWatchEvents",
+  {
+    id: uuidPk(),
     episodeId: text("episodeId")
       .notNull()
       .references(() => episodes.id, { onDelete: "cascade" }),
     watchedAt: int("watchedAt", { mode: "timestamp" }).notNull(),
-    source: text("source", {
-      enum: ["manual", "import", "plex", "jellyfin", "emby"],
-    })
-      .notNull()
-      .default("manual"),
+    source: text("source", { enum: watchSourceEnum }).notNull().default("manual"),
+    /** Who logged the event. Null if that user was deleted. */
+    actorUserId: text("actorUserId").references(() => user.id, { onDelete: "set null" }),
   },
   (table) => [
-    index("userEpisodeWatches_userId_watchedAt").on(table.userId, table.watchedAt),
-    index("userEpisodeWatches_episodeId").on(table.episodeId),
-    index("userEpisodeWatches_userId_episodeId").on(table.userId, table.episodeId),
+    index("episodeWatchEvents_episodeId").on(table.episodeId),
+    index("episodeWatchEvents_watchedAt").on(table.watchedAt),
   ],
+);
+
+export const episodeWatchParticipants = sqliteTable(
+  "episodeWatchParticipants",
+  {
+    id: uuidPk(),
+    eventId: text("eventId")
+      .notNull()
+      .references(() => episodeWatchEvents.id, { onDelete: "cascade" }),
+    userId: text("userId")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    // Copies of the event's episodeId/watchedAt, so per-user lookups and
+    // history ordering can use an index. Kept in sync by the
+    // `episodeWatchEvents_sync` trigger.
+    episodeId: text("episodeId")
+      .notNull()
+      .references(() => episodes.id, { onDelete: "cascade" }),
+    watchedAt: int("watchedAt", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    uniqueIndex("episodeWatchParticipants_eventId_userId").on(table.eventId, table.userId),
+    index("episodeWatchParticipants_userId_watchedAt").on(table.userId, table.watchedAt),
+    index("episodeWatchParticipants_userId_episodeId").on(table.userId, table.episodeId),
+    // For the cascade when an episode is deleted.
+    index("episodeWatchParticipants_episodeId").on(table.episodeId),
+  ],
+);
+
+/**
+ * Read-only view with the shape of the former `userEpisodeWatches` table:
+ * one row per participant of an episode watch event. `id` is the
+ * participant id. Writes go to the two tables above.
+ */
+export const userEpisodeWatches = sqliteView("userEpisodeWatches", {
+  id: text("id").notNull(),
+  userId: text("userId").notNull(),
+  episodeId: text("episodeId").notNull(),
+  watchedAt: int("watchedAt", { mode: "timestamp" }).notNull(),
+  source: text("source", { enum: watchSourceEnum }).notNull(),
+  eventId: text("eventId").notNull(),
+  actorUserId: text("actorUserId"),
+}).as(
+  sql`SELECT p."id" AS "id", p."userId" AS "userId", p."episodeId" AS "episodeId", p."watchedAt" AS "watchedAt", e."source" AS "source", e."id" AS "eventId", e."actorUserId" AS "actorUserId" FROM "episodeWatchParticipants" p JOIN "episodeWatchEvents" e ON e."id" = p."eventId"`,
 );
 
 export const userRatings = sqliteTable(

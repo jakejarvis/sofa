@@ -131,6 +131,42 @@ describe("migrations on an older database", () => {
     expect(after).toEqual(before);
     expect(count(client, "titleCast")).toBe(1);
 
+    // Watches moved into events with one participant each, keeping their ids.
+    expect(
+      client
+        .prepare(
+          "SELECT id, userId, episodeId, watchedAt, source, eventId, actorUserId FROM userEpisodeWatches",
+        )
+        .all(),
+    ).toEqual([
+      {
+        id: "ew1",
+        userId: "u1",
+        episodeId: "e1",
+        watchedAt: T,
+        source: "manual",
+        eventId: "ew1",
+        actorUserId: "u1",
+      },
+    ]);
+    expect(
+      client
+        .prepare(
+          "SELECT id, userId, titleId, watchedAt, source, eventId, actorUserId FROM userMovieWatches",
+        )
+        .all(),
+    ).toEqual([
+      {
+        id: "w1",
+        userId: "u1",
+        titleId: "t-movie-a",
+        watchedAt: T,
+        source: "manual",
+        eventId: "w1",
+        actorUserId: "u1",
+      },
+    ]);
+
     const statuses = client.prepare("SELECT titleId, status FROM userTitleStatus").all() as {
       titleId: string;
       status: string;
