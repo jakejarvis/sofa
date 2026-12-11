@@ -6,6 +6,7 @@ import {
   IconServer2,
   IconShieldLock,
   IconUser,
+  IconUsersGroup,
   IconWebhook,
 } from "@tabler/icons-react";
 import { createFileRoute } from "@tanstack/react-router";
@@ -16,6 +17,7 @@ import { BackupRestoreSection } from "@/components/settings/backup-restore-secti
 import { BackupScheduleSection } from "@/components/settings/backup-schedule-section";
 import { BackupSection } from "@/components/settings/backup-section";
 import { CacheSection } from "@/components/settings/danger-section";
+import { GroupSection } from "@/components/settings/group-section";
 import { ImportsSection } from "@/components/settings/imports-section";
 import { IntegrationsSection } from "@/components/settings/integrations-section";
 import { LanguageSection } from "@/components/settings/language-section";
@@ -39,6 +41,7 @@ export const Route = createFileRoute("/_app/settings")({
       context.queryClient.ensureQueryData(orpc.system.status.queryOptions()),
       context.queryClient.ensureQueryData(orpc.discover.platforms.queryOptions()),
       context.queryClient.ensureQueryData(orpc.account.platforms.queryOptions()),
+      context.queryClient.ensureQueryData(orpc.groups.mine.queryOptions()),
     ];
     const isAdmin = context.session.user.role === "admin";
     if (isAdmin) {
@@ -100,6 +103,17 @@ function SettingsPage() {
           <StreamingServicesSection />
           <LanguageSection />
         </div>
+      </div>
+
+      {/* Group */}
+      <div>
+        <div className="mb-3 flex items-center gap-2">
+          <IconUsersGroup aria-hidden={true} className="text-muted-foreground size-4" />
+          <h2 className="text-muted-foreground text-xs font-medium tracking-wider uppercase">
+            <Trans>Group</Trans>
+          </h2>
+        </div>
+        <GroupSection currentUserId={session.user.id} />
       </div>
 
       {/* Integrations */}

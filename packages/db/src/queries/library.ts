@@ -6,6 +6,8 @@ import { db } from "../client";
 import {
   episodes,
   genres,
+  groupMembers,
+  groupSharedTitles,
   seasons,
   titleAvailability,
   titleGenres,
@@ -92,6 +94,8 @@ export interface LibraryFilters {
   yearMax?: number;
   contentRating?: string;
   onMyServices?: boolean;
+  /** Only titles shared with one of the user's groups. */
+  shared?: boolean;
   sortBy: string;
   sortDirection: "asc" | "desc";
   page: number;
@@ -146,6 +150,16 @@ export function getFilteredLibrary(userId: string, filters: LibraryFilters) {
 
   if (filters.contentRating) {
     conditions.push(eq(titles.contentRating, filters.contentRating));
+  }
+
+  if (filters.shared) {
+    conditions.push(
+      sql`EXISTS (
+        SELECT 1 FROM ${groupSharedTitles} gst
+        JOIN ${groupMembers} gm ON gm.groupId = gst.groupId
+        WHERE gst.titleId = ${titles.id} AND gm.userId = ${userId}
+      )`,
+    );
   }
 
   if (filters.onMyServices) {

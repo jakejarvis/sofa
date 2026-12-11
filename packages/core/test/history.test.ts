@@ -1,7 +1,13 @@
 import { beforeEach, describe, expect, test } from "vitest";
 
-import { userEpisodeWatches, userMovieWatches } from "@sofa/db/schema";
-import { clearAllTables, insertTitle, insertTvShow, insertUser, testDb } from "@sofa/test/db";
+import {
+  clearAllTables,
+  insertEpisodeWatch,
+  insertMovieWatch,
+  insertTitle,
+  insertTvShow,
+  insertUser,
+} from "@sofa/test/db";
 
 import { listWatchHistory } from "../src/tracking";
 
@@ -14,10 +20,7 @@ function movieWatch(
   at: number,
   source: Source = "manual",
 ) {
-  testDb
-    .insert(userMovieWatches)
-    .values({ id, userId, titleId, watchedAt: new Date(at * 1000), source })
-    .run();
+  insertMovieWatch(userId, titleId, new Date(at * 1000), { id, source });
 }
 
 function episodeWatch(
@@ -27,10 +30,7 @@ function episodeWatch(
   at: number,
   source: Source = "manual",
 ) {
-  testDb
-    .insert(userEpisodeWatches)
-    .values({ id, userId, episodeId, watchedAt: new Date(at * 1000), source })
-    .run();
+  insertEpisodeWatch(userId, episodeId, new Date(at * 1000), { id, source });
 }
 
 beforeEach(() => {
