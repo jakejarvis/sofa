@@ -23,7 +23,7 @@ ID_KEYS = {
 }
 
 # The webhook URL Sofa shows in Settings > Integrations: <origin>/api/webhooks/<64 hex chars>
-WEBHOOK_URL = re.compile(r"^https?://[^/\s]+(/[^\s]*)?/api/webhooks/[0-9a-fA-F]{64}/?$")
+WEBHOOK_URL = re.compile(r"^https?://[^/\s?#]+(/[^\s?#]*)?/api/webhooks/[0-9a-fA-F]{64}/?$")
 
 # Don't let a broken setup grow the retry queue without bound.
 MAX_QUEUE_SIZE = 500

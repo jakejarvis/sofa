@@ -46,6 +46,10 @@ class WebhookUrlTest(unittest.TestCase):
         self.assertFalse(is_valid_webhook_url("https://sofa.example.com/api/webhooks/"))
         self.assertFalse(is_valid_webhook_url("sofa.example.com/api/webhooks/" + TOKEN))
         self.assertFalse(is_valid_webhook_url("https://sofa.example.com/api/lists/" + TOKEN))
+        # A query or fragment before the path would send the watch somewhere else.
+        self.assertFalse(is_valid_webhook_url("https://other.example?/api/webhooks/" + TOKEN))
+        self.assertFalse(is_valid_webhook_url("https://other.example/#/api/webhooks/" + TOKEN))
+        self.assertFalse(is_valid_webhook_url("https://other.example/x?y=/api/webhooks/" + TOKEN))
         self.assertFalse(is_valid_webhook_url("https://sofa.example.com/api/webhooks/" + TOKEN[:-1]))
         self.assertFalse(is_valid_webhook_url("https://sofa.example.com/api/webhooks/" + TOKEN + "a"))
 
