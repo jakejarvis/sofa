@@ -120,9 +120,9 @@ export default function PrivacyPolicyPage() {
         If you connect Plex, Jellyfin, or Emby, those services send webhook events <em>to</em> your
         Sofa server when you finish watching something. If you use Kodi, Sofa&rsquo;s Kodi add-on,
         running inside Kodi, sends those events instead. This data is processed and stored locally.
-        If your Sofa server can&rsquo;t be reached, the Kodi add-on keeps unsent watches in a file
-        on the Kodi device until they are delivered, then removes them. Sofa does not send data back
-        to your media servers.
+        If your Sofa server can&rsquo;t be reached, the Kodi add-on keeps up to 500 unsent watches
+        in a file on the Kodi device, dropping the oldest beyond that, and removes each once it is
+        sent. Sofa does not send data back to your media servers.
       </p>
 
       <h3>Sonarr & Radarr</h3>
