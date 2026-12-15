@@ -181,11 +181,12 @@ describe("parsePlexPayload", () => {
         makePlexForm({ event: "media.scrobble", user: false, owner: true, Metadata }),
       ),
     ).toBeNull();
-    expect(
-      parsePlexPayload(
-        makePlexForm({ event: "media.scrobble", user: true, owner: false, Metadata }),
-      ),
-    ).toMatchObject({ provider: "plex", tmdbId: 27205 });
+    // The user's own plays are kept, on their own server and on someone else's.
+    for (const owner of [true, false]) {
+      expect(
+        parsePlexPayload(makePlexForm({ event: "media.scrobble", user: true, owner, Metadata })),
+      ).toMatchObject({ provider: "plex", tmdbId: 27205 });
+    }
   });
 
   test("returns null for non-scrobble events", () => {
