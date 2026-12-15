@@ -9,7 +9,7 @@ import {
   IconUser,
   IconX,
 } from "@tabler/icons-react";
-import { useHotkey, useHotkeySequence } from "@tanstack/react-hotkeys";
+import { useHotkey } from "@tanstack/react-hotkeys";
 import { skipToken, useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useAtom } from "jotai";
@@ -122,28 +122,28 @@ export function CommandPalette() {
   useHotkey("Mod+K", () => handleOpenChange((prev) => !prev));
   useHotkey("/", () => handleOpenChange(true), { enabled });
   useHotkey({ key: "?", shift: true }, () => setHelpOpen(true), { enabled });
-  useHotkeySequence(
+  useHotkey(
     ["G", "H"],
     () => {
       void navigate({ to: "/dashboard" });
     },
     { enabled, timeout: 500 },
   );
-  useHotkeySequence(
+  useHotkey(
     ["G", "E"],
     () => {
       void navigate({ to: "/explore" });
     },
     { enabled, timeout: 500 },
   );
-  useHotkeySequence(
+  useHotkey(
     ["G", "U"],
     () => {
       void navigate({ to: "/upcoming" });
     },
     { enabled, timeout: 500 },
   );
-  useHotkeySequence(
+  useHotkey(
     ["G", "S"],
     () => {
       void navigate({ to: "/settings" });
