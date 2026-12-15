@@ -26,7 +26,7 @@
     "@sofa/logger": "workspace:*",
     "@sofa/tmdb": "workspace:*",
     "croner": "10.0.2-dev.3",
-    "hono": "4.13.13",
+    "hono": "4.13.27",
     "zod": "catalog:"
   },
   "devDependencies": {
