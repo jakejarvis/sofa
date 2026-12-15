@@ -174,6 +174,21 @@ describe("parsePlexPayload", () => {
     });
   });
 
+  test("ignores other accounts' plays on a server the user owns", () => {
+    const Metadata = { type: "movie", title: "Inception", Guid: [{ id: "tmdb://27205" }] };
+    expect(
+      parsePlexPayload(
+        makePlexForm({ event: "media.scrobble", user: false, owner: true, Metadata }),
+      ),
+    ).toBeNull();
+    // The user's own plays are kept, on their own server and on someone else's.
+    for (const owner of [true, false]) {
+      expect(
+        parsePlexPayload(makePlexForm({ event: "media.scrobble", user: true, owner, Metadata })),
+      ).toMatchObject({ provider: "plex", tmdbId: 27205 });
+    }
+  });
+
   test("returns null for non-scrobble events", () => {
     expect(parsePlexPayload(makePlexForm({ event: "media.play" }))).toBeNull();
   });

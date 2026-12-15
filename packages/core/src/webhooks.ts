@@ -58,6 +58,10 @@ export function parsePlexPayload(formData: FormData): WebhookEvent | null {
 
   if (payload.event !== "media.scrobble") return null;
 
+  // A server owner's webhook also fires for every shared user's plays. Plex sets `user: false`
+  // on those events, so drop them. Payloads that omit `user` are still accepted.
+  if (payload.user === false) return null;
+
   const metadata = payload.Metadata as Record<string, unknown> | undefined;
   if (!metadata) return null;
 
