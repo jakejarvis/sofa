@@ -13,6 +13,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@hono/bun": "1.0.2",
     "@orpc/contract": "catalog:",
     "@orpc/json-schema": "catalog:",
     "@orpc/openapi": "catalog:",
@@ -25,8 +26,8 @@
     "@sofa/db": "workspace:*",
     "@sofa/logger": "workspace:*",
     "@sofa/tmdb": "workspace:*",
-    "croner": "10.0.2-dev.3",
-    "hono": "4.13.27",
+    "croner": "11.1.0",
+    "hono": "5.0.3",
     "zod": "catalog:"
   },
   "devDependencies": {

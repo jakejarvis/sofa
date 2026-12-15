@@ -1,7 +1,7 @@
 import { BlockList, isIP } from "node:net";
 
+import { getConnInfo } from "@hono/bun";
 import type { Context } from "hono";
-import { getConnInfo } from "hono/bun";
 
 import { CLIENT_IP_HEADER } from "@sofa/auth/config";
 import { createLogger } from "@sofa/logger";

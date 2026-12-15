@@ -1,6 +1,6 @@
+import { serveStatic } from "@hono/bun";
 import { type Context, Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
-import { serveStatic } from "hono/bun";
 import { cors } from "hono/cors";
 import { secureHeaders } from "hono/secure-headers";
 

@@ -38,10 +38,10 @@ app.post("/:token", async (c) => {
       const formData = await c.req.raw.formData();
       event = parsePlexPayload(formData as unknown as FormData);
     } else if (provider === "emby") {
-      const body = await c.req.json();
+      const body = await c.req.json<Record<string, unknown>>();
       event = parseEmbyPayload(body);
     } else {
-      const body = await c.req.json();
+      const body = await c.req.json<Record<string, unknown>>();
       event = parseJellyfinPayload(body);
     }
 
