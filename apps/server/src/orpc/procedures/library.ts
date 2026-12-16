@@ -1,4 +1,5 @@
 import { getContinueWatchingFeed, getUserStats, getUpcomingFeed } from "@sofa/core/discovery";
+import { getSharedWithByTitleIds } from "@sofa/core/groups";
 import { getFilteredLibraryFeed, getLibraryGenresList } from "@sofa/core/library";
 import { tmdbImageUrl } from "@sofa/tmdb/image";
 
@@ -17,12 +18,17 @@ export const list = os.library.list.use(authed).handler(({ input, context }) => 
     yearMax: input.yearMax,
     contentRating: input.contentRating,
     onMyServices: input.onMyServices,
+    shared: input.shared,
     sortBy: input.sortBy,
     sortDirection: input.sortDirection,
     page: input.page,
     limit: input.limit,
   });
 
+  const sharedWith = getSharedWithByTitleIds(
+    context.user.id,
+    result.items.map((item) => item.titleId),
+  );
   return {
     items: result.items.map((item) => ({
       id: item.titleId,
@@ -36,6 +42,7 @@ export const list = os.library.list.use(authed).handler(({ input, context }) => 
       voteAverage: item.voteAverage,
       userStatus: item.userStatus,
       userRating: item.userRating,
+      sharedWith: sharedWith.get(item.titleId) ?? null,
     })),
     page: result.page,
     totalPages: result.totalPages,
@@ -54,6 +61,10 @@ export const stats = os.library.stats.use(authed).handler(({ context }) => {
 
 export const continueWatching = os.library.continueWatching.use(authed).handler(({ context }) => {
   const feed = getContinueWatchingFeed(context.user.id);
+  const sharedWith = getSharedWithByTitleIds(
+    context.user.id,
+    feed.map((item) => item.title.id),
+  );
   const items = feed.map((item) => ({
     title: {
       id: item.title.id,
@@ -73,6 +84,7 @@ export const continueWatching = os.library.continueWatching.use(authed).handler(
       : null,
     totalEpisodes: item.totalEpisodes,
     watchedEpisodes: item.watchedEpisodes,
+    sharedWith: sharedWith.get(item.title.id) ?? null,
   }));
   return { items };
 });

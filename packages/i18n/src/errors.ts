@@ -30,6 +30,11 @@ const APP_ERROR_MESSAGES: Record<AppErrorCode, MessageDescriptor> = {
   IMPORT_CANNOT_CANCEL: msg`This import cannot be cancelled`,
   REGISTRATION_CLOSED: msg`Registration is currently closed`,
   EXPORT_FAILED: msg`Failed to export data`,
+  GROUP_NOT_FOUND: msg`Group not found`,
+  ALREADY_IN_GROUP: msg`You are already in a group. Leave it first to join another one.`,
+  GROUP_INVITE_INVALID: msg`This invite link is invalid, expired, or has already been used`,
+  GROUP_MEMBER_NOT_FOUND: msg`This person is not a member of the group`,
+  INVALID_PARTICIPANTS: msg`You can only log watches for members of your group`,
 };
 
 /** Localized message for an oRPC error carrying an app error code, else `fallback`. */

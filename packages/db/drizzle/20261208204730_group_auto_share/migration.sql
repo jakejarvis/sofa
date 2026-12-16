@@ -1,0 +1,1 @@
+ALTER TABLE `groupMembers` ADD `autoShare` integer DEFAULT false NOT NULL;

@@ -12,8 +12,10 @@ const {
   titles,
   seasons,
   episodes,
-  userMovieWatches,
-  userEpisodeWatches,
+  movieWatchEvents,
+  movieWatchParticipants,
+  episodeWatchEvents,
+  episodeWatchParticipants,
   userTitleStatus,
   userRatings,
   platformTmdbIds,
@@ -134,26 +136,59 @@ export function insertTvShow(
   return { titleId, episodeIds };
 }
 
-export function insertMovieWatch(userId: string, titleId: string, watchedAt?: Date) {
+type WatchSource = "manual" | "import" | "plex" | "jellyfin" | "emby";
+
+/** Insert a movie watch event with a single participant. `id` sets the participant (watch) id. */
+export function insertMovieWatch(
+  userId: string,
+  titleId: string,
+  watchedAt?: Date,
+  options: { id?: string; source?: WatchSource } = {},
+) {
+  const at = watchedAt ?? new Date();
+  const event = testDb
+    .insert(movieWatchEvents)
+    .values({ titleId, watchedAt: at, source: options.source ?? "manual", actorUserId: userId })
+    .returning({ id: movieWatchEvents.id })
+    .get();
   testDb
-    .insert(userMovieWatches)
+    .insert(movieWatchParticipants)
     .values({
+      ...(options.id ? { id: options.id } : {}),
+      eventId: event.id,
       userId,
       titleId,
-      watchedAt: watchedAt ?? new Date(),
-      source: "manual",
+      watchedAt: at,
     })
     .run();
 }
 
-export function insertEpisodeWatch(userId: string, episodeId: string, watchedAt?: Date) {
-  testDb
-    .insert(userEpisodeWatches)
+/** Insert a watch event with a single participant. `id` sets the participant (watch) id. */
+export function insertEpisodeWatch(
+  userId: string,
+  episodeId: string,
+  watchedAt?: Date,
+  options: { id?: string; source?: WatchSource } = {},
+) {
+  const at = watchedAt ?? new Date();
+  const event = testDb
+    .insert(episodeWatchEvents)
     .values({
+      episodeId,
+      watchedAt: at,
+      source: options.source ?? "manual",
+      actorUserId: userId,
+    })
+    .returning({ id: episodeWatchEvents.id })
+    .get();
+  testDb
+    .insert(episodeWatchParticipants)
+    .values({
+      ...(options.id ? { id: options.id } : {}),
+      eventId: event.id,
       userId,
       episodeId,
-      watchedAt: watchedAt ?? new Date(),
-      source: "manual",
+      watchedAt: at,
     })
     .run();
 }

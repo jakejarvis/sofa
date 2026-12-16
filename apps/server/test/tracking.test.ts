@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 
 import { auth } from "@sofa/auth/server";
 import { userMovieWatches } from "@sofa/db/schema";
-import { clearAllTables, insertTitle, insertUser, testDb } from "@sofa/test/db";
+import { clearAllTables, insertMovieWatch, insertTitle, insertUser, testDb } from "@sofa/test/db";
 
 import { implementedRouter } from "../src/orpc/router";
 
@@ -35,16 +35,7 @@ beforeEach(() => {
 
 describe("tracking.deleteWatch", () => {
   test("another user's watch returns NOT_FOUND with WATCH_NOT_FOUND", async () => {
-    testDb
-      .insert(userMovieWatches)
-      .values({
-        id: "w1",
-        userId: "user-2",
-        titleId: "m1",
-        watchedAt: new Date(),
-        source: "manual",
-      })
-      .run();
+    insertMovieWatch("user-2", "m1", new Date(), { id: "w1" });
 
     await expect(
       call(implementedRouter.tracking.deleteWatch, { kind: "movie", watchId: "w1" }, ctx),
