@@ -4,6 +4,8 @@ import { beforeEach, describe, expect, test } from "vitest";
 import { userEpisodeWatches, userMovieWatches, userTitleStatus } from "@sofa/db/schema";
 import {
   clearAllTables,
+  insertEpisodeWatch,
+  insertMovieWatch,
   insertStatus,
   insertTitle,
   insertTvShow,
@@ -39,17 +41,11 @@ function statusOf(userId: string, titleId: string) {
 }
 
 function addMovieWatch(id: string, userId: string, titleId: string) {
-  testDb
-    .insert(userMovieWatches)
-    .values({ id, userId, titleId, watchedAt: new Date(), source: "manual" })
-    .run();
+  insertMovieWatch(userId, titleId, new Date(), { id });
 }
 
 function addEpisodeWatch(id: string, userId: string, episodeId: string) {
-  testDb
-    .insert(userEpisodeWatches)
-    .values({ id, userId, episodeId, watchedAt: new Date(), source: "manual" })
-    .run();
+  insertEpisodeWatch(userId, episodeId, new Date(), { id });
 }
 
 beforeEach(() => {
