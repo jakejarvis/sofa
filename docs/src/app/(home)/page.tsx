@@ -5,6 +5,7 @@ import screenshot from "@/assets/screenshot.png";
 import {
   EmbyLogo,
   JellyfinLogo,
+  KodiLogo,
   LetterboxdLogo,
   PlexLogo,
   RadarrLogo,
@@ -52,11 +53,12 @@ const highlights = [
 const credits = [
   {
     role: "Logs what you finish in",
-    note: "Through each server’s webhook. Plex and Emby need a premium plan; Jellyfin needs its Webhook plugin.",
+    note: "Through each server’s webhook. Plex and Emby need a premium plan; Jellyfin needs its Webhook plugin; Kodi uses Sofa’s add-on.",
     names: [
       { name: "Plex", href: "/docs/integrations/plex", logo: PlexLogo },
       { name: "Jellyfin", href: "/docs/integrations/jellyfin", logo: JellyfinLogo },
       { name: "Emby", href: "/docs/integrations/emby", logo: EmbyLogo },
+      { name: "Kodi", href: "/docs/integrations/kodi", logo: KodiLogo },
     ],
   },
   {

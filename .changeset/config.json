@@ -16,6 +16,7 @@
       "@sofa/core",
       "@sofa/db",
       "@sofa/i18n",
+      "@sofa/kodi",
       "@sofa/logger",
       "@sofa/test",
       "@sofa/tmdb",

@@ -77,7 +77,7 @@ export function IntegrationCard({
 }) {
   const { t } = useLingui();
   const { provider, label } = config;
-  const providerInput = provider as "plex" | "jellyfin" | "emby" | "sonarr" | "radarr";
+  const providerInput = provider as "plex" | "jellyfin" | "emby" | "kodi" | "sonarr" | "radarr";
 
   const connectMutation = useMutation(
     orpc.account.integrations.create.mutationOptions({

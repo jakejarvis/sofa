@@ -88,10 +88,14 @@ if (remoteTag.exitCode !== 2) {
   throw new Error(`git ls-remote failed: ${remoteTag.stderr.toString()}`);
 }
 
+// The Kodi add-on ships as a zip attached to the release ("Install from zip file" in Kodi)
+const kodiZip = `apps/kodi/${(await $`python3 apps/kodi/scripts/build.py`.text()).trim()}`;
+
 const target = (await $`git rev-parse HEAD`.text()).trim();
 const args = ["release", "create", tag, "--title", tag, "--target", target];
 if (version.includes("-")) args.push("--prerelease");
 args.push(...(notes ? ["--notes", notes] : ["--generate-notes"]));
+args.push(kodiZip);
 await $`gh ${args}`;
 console.log(`Released ${tag}.`);
 

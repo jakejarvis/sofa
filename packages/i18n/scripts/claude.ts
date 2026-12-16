@@ -317,7 +317,7 @@ async function translateBatchRaw(
     "- Preserve JSX-like component tags EXACTLY: <0/>, <0>text</0>, <1>…</1> — translate text between tags, keep the tags. You may reorder tags.",
     "- When adjectives/participles need to agree in number with a dynamic count, move them INSIDE the plural block so each category can have correct agreement.",
     "- Keep translations concise — these are UI labels, buttons, toasts, and short messages.",
-    "- Do NOT translate brand/product names: Sofa, TMDB, Plex, Jellyfin, Emby, Trakt, Simkl, Overseerr, Jellyseerr.",
+    "- Do NOT translate brand/product names: Sofa, TMDB, Plex, Jellyfin, Emby, Kodi, Trakt, Simkl, Overseerr, Jellyseerr.",
     "- Use natural, idiomatic phrasing for the target language.",
     "- Consistency: translate the same English term the same way every time.",
     '- Each input has a "text" field to translate. Some also have a "context" field explaining where/how the string is used — use this to produce more accurate translations.',

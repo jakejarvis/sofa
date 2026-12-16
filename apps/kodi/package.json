@@ -1,0 +1,9 @@
+{
+  "name": "@sofa/kodi",
+  "version": "0.2.0",
+  "private": true,
+  "scripts": {
+    "build": "python3 scripts/build.py",
+    "test": "sh -c 'python3 -W error::ResourceWarning -m unittest discover -s tests' --"
+  }
+}
